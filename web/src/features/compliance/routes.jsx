@@ -1,14 +1,16 @@
 import PlaceholderPage from '../../components/PlaceholderPage';
+import AlertCentre from './pages/AlertCentre';
+import IncidentManagement from './pages/IncidentManagement';
 
 // Member 4's pages (officer portal).
 export const complianceRoutes = [
   {
     path: '/officer/alert-centre',
-    element: <PlaceholderPage title="Alert Centre" owner="Member 4" />,
+    element: <AlertCentre />,
   },
-  {
-    path: '/officer/incidents',
-    element: <PlaceholderPage title="Incident Management" owner="Member 4" />,
+    {
+  path: '/officer/incidents',
+  element: <IncidentManagement />,
   },
   {
     path: '/officer/reports',
