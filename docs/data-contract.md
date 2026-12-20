@@ -111,6 +111,12 @@ A trip is created from an authorization.
 | severity | Critical / High / Medium / Low |
 | createdAt | 2026-10-21T10:42:00 |
 | status | Open / Resolved |
+| deviationDistanceM | 100 (or null) |
+| maxAllowedDistanceM | 50 (or null) |
+| reviewStatus | Under Review / Resolved / Requires Further Investigation (or null) |
+| officerNotes | text (or null) |
+| resolutionSummary | text (or null) |
+| reviewedAt | 2026-10-21T11:05:00 (or null) |
 
 ## Incidents (Member 4)
 
