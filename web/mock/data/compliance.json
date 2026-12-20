@@ -33,7 +33,7 @@
     {
       "id": "ALT-003",
       "vehicleId": "VEH-003",
-      "tripId": "TRP-1028",
+      "tripId": "TRP-1024",
       "type": "Delayed Departure",
       "severity": "High",
       "createdAt": "2026-10-21T10:35:00",
@@ -63,7 +63,7 @@
     {
       "id": "ALT-005",
       "vehicleId": "VEH-003",
-      "tripId": "TRP-1028",
+      "tripId": "TRP-1024",
       "type": "Load Weight Discrepancy",
       "severity": "Low",
       "createdAt": "2026-10-21T10:15:00",
