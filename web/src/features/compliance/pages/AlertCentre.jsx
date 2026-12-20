@@ -1,69 +1,83 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
+  Alert,
   Box,
   Button,
+  CircularProgress,
   MenuItem,
   TextField,
   Typography,
 } from '@mui/material';
 
-import PageHeader from '../../../components/PageHeader';
 import StatCard, { StatCardRow } from '../../../components/StatCard';
 import DataTable from '../../../components/DataTable';
 import StatusBadge from '../../../components/StatusBadge';
+import { colors } from '../../../theme';
+import { getAlerts } from '../services/alertService';
 
-const sampleAlerts = [
-  { id: 'ALT-001', vehicle: 'WP-1234', type: 'Route Deviation', severity: 'Critical', createdAt: '2026-10-21T10:42:00', status: 'Resolved' },
-  { id: 'ALT-002', vehicle: 'WP-9012', type: 'Route Deviation / Unexpected Stop', severity: 'Critical', createdAt: '2026-10-21T10:38:00', status: 'Open' },
-  { id: 'ALT-003', vehicle: 'WP-5678', type: 'Delayed Departure', severity: 'High', createdAt: '2026-10-21T10:35:00', status: 'Open' },
-  { id: 'ALT-004', vehicle: 'WP-9012', type: 'Speed Threshold', severity: 'Medium', createdAt: '2026-10-21T10:28:00', status: 'Open' },
-  { id: 'ALT-005', vehicle: 'WP-5678', type: 'Load Weight Discrepancy', severity: 'Low', createdAt: '2026-10-21T10:15:00', status: 'Open' },
-  { id: 'ALT-006', vehicle: 'WP-9012', type: 'Route Deviation', severity: 'Critical', createdAt: '2026-10-21T10:10:00', status: 'Open' },
-  { id: 'ALT-007', vehicle: 'WP-1111', type: 'Geofence Exit', severity: 'High', createdAt: '2026-10-21T10:05:00', status: 'Open' },
-];
-
+// Shows the date like: 21 Oct 2026, 10:42 AM
 const formatDate = (value) =>
-  new Date(value).toLocaleString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  new Date(value)
+    .toLocaleString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    })
+    .replace('am', 'AM')
+    .replace('pm', 'PM');
+
+// The vehicle number comes from the vehicles data (Member 2).
+// If that vehicle is not there yet, we show the vehicle id instead.
+const vehicleLabel = (alertRow) =>
+  alertRow.vehicle?.registrationNumber ?? alertRow.vehicleId;
 
 export default function AlertCentre() {
-  const [alerts] = useState(sampleAlerts);
+  const navigate = useNavigate();
+
+  const [alerts, setAlerts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   const [search, setSearch] = useState('');
   const [severity, setSeverity] = useState('All');
   const [status, setStatus] = useState('All');
   const [date, setDate] = useState('');
 
+  // Load alerts once, when the page opens.
+  useEffect(() => {
+    getAlerts()
+      .then((data) => setAlerts(data))
+      .catch(() =>
+        setError('Could not load alerts. Check that "npm run mock" is running.')
+      )
+      .finally(() => setLoading(false));
+  }, []);
+
   const filteredAlerts = useMemo(() => {
-    return alerts.filter((alert) => {
+    const text = search.toLowerCase();
+    return alerts.filter((item) => {
       const matchesSearch =
-        alert.id.toLowerCase().includes(search.toLowerCase()) ||
-        alert.vehicle.toLowerCase().includes(search.toLowerCase()) ||
-        alert.type.toLowerCase().includes(search.toLowerCase());
-
-      const matchesSeverity =
-        severity === 'All' || alert.severity === severity;
-
-      const matchesStatus =
-        status === 'All' || alert.status === status;
-
-      const matchesDate =
-        !date || alert.createdAt.slice(0, 10) === date;
-
+        item.id.toLowerCase().includes(text) ||
+        String(vehicleLabel(item)).toLowerCase().includes(text) ||
+        item.type.toLowerCase().includes(text);
+      const matchesSeverity = severity === 'All' || item.severity === severity;
+      const matchesStatus = status === 'All' || item.status === status;
+      const matchesDate = !date || item.createdAt.slice(0, 10) === date;
       return matchesSearch && matchesSeverity && matchesStatus && matchesDate;
     });
   }, [alerts, search, severity, status, date]);
 
+  // Cards count only alerts that are still Open.
   const countBySeverity = (level) =>
-    alerts.filter((alert) => alert.severity === level && alert.status === 'Open').length;
+    alerts.filter((item) => item.severity === level && item.status === 'Open').length;
 
   const columns = [
     { key: 'id', label: 'Alert ID' },
-    { key: 'vehicle', label: 'Vehicle' },
+    { key: 'vehicle', label: 'Vehicle', render: (row) => vehicleLabel(row) },
     { key: 'type', label: 'Alert Type' },
     {
       key: 'severity',
@@ -85,40 +99,58 @@ export default function AlertCentre() {
       label: 'Action',
       render: (row) => (
         <Button
-  size="small"
-  sx={{
-    color: '#2860E8',
-    backgroundColor: '#FFFFFF',
-    textTransform: 'none',
-    fontWeight: 600,
-  }}
-  onClick={() => alert(`Selected incident: ${row.id}`)}
->
+          size="small"
+          sx={{ color: '#2860E8', fontWeight: 600 }}
+          onClick={() => navigate(`/officer/alert-centre/${row.id}`)}
+        >
           View
         </Button>
       ),
     },
   ];
 
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return <Alert severity="error">{error}</Alert>;
+  }
+
   return (
     <Box>
-
       <StatCardRow>
-        <StatCard label="Critical Alerts" value={countBySeverity('Critical')} note="Immediate attention" />
-        <StatCard label="High Alerts" value={countBySeverity('High')} note="Requires review" />
-        <StatCard label="Medium Alerts" value={countBySeverity('Medium')} note="Monitoring required" />
-        <StatCard label="Low Alerts" value={countBySeverity('Low')} note="Routine follow-up" />
+        <StatCard
+          label="Critical Alerts"
+          value={countBySeverity('Critical')}
+          note="High-priority incidents"
+          color={colors.error.text}
+        />
+        <StatCard
+          label="High Alerts"
+          value={countBySeverity('High')}
+          note="Requires immediate review"
+          color="#F59E0B"
+        />
+        <StatCard
+          label="Medium Alerts"
+          value={countBySeverity('Medium')}
+          note="Monitoring required"
+          color={colors.warning.text}
+        />
+        <StatCard
+          label="Low Alerts"
+          value={countBySeverity('Low')}
+          note="Routine follow-up"
+          color={colors.success.text}
+        />
       </StatCardRow>
 
-      <Box
-        sx={{
-          display: 'flex',
-          gap: 2,
-          flexWrap: 'wrap',
-          mb: 2,
-          alignItems: 'center',
-        }}
-      >
+      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 2, alignItems: 'center' }}>
         <TextField
           size="small"
           placeholder="Search alerts..."
@@ -160,7 +192,7 @@ export default function AlertCentre() {
           size="small"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          InputLabelProps={{ shrink: true }}
+          slotProps={{ inputLabel: { shrink: true } }}
         />
 
         <Button
