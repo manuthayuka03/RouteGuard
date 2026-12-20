@@ -146,5 +146,97 @@
       "actionsTaken": null,
       "resolvedAt": null
     }
+  ],
+    "tripReports": [
+    {
+      "id": "TRP-1026",
+      "vehicleId": "VEH-001",
+      "driverName": "Nimal Perera",
+      "routeName": "Colombo → Kandy",
+      "origin": "Colombo",
+      "destination": "Kandy",
+      "tripDate": "2026-10-20",
+      "startTime": "2026-10-20T08:30:00",
+      "expectedArrival": "2026-10-20T11:25:00",
+      "actualArrival": "2026-10-20T11:25:00",
+      "distanceKm": 115,
+      "status": "Completed",
+      "compliance": "Compliant"
+    },
+    {
+      "id": "TRP-1025",
+      "vehicleId": "VEH-002",
+      "driverName": "Kasun Silva",
+      "routeName": "Kandy → Peradeniya",
+      "origin": "Kandy",
+      "destination": "Peradeniya",
+      "tripDate": "2026-10-20",
+      "startTime": "2026-10-20T14:30:00",
+      "expectedArrival": "2026-10-20T15:00:00",
+      "actualArrival": "2026-10-20T15:15:00",
+      "distanceKm": 7,
+      "status": "Completed",
+      "compliance": "Compliant"
+    },
+    {
+      "id": "TRP-1024",
+      "vehicleId": "VEH-003",
+      "driverName": "Amara Fernando",
+      "routeName": "Peradeniya → Maharagama",
+      "origin": "Peradeniya",
+      "destination": "Maharagama",
+      "tripDate": "2026-10-20",
+      "startTime": "2026-10-20T08:00:00",
+      "expectedArrival": "2026-10-20T12:00:00",
+      "actualArrival": "2026-10-20T12:10:00",
+      "distanceKm": 120,
+      "status": "Completed",
+      "compliance": "Deviation"
+    },
+    {
+      "id": "TRP-1023",
+      "vehicleId": "VEH-001",
+      "driverName": "Nimal Perera",
+      "routeName": "Colombo → Kandy",
+      "origin": "Colombo",
+      "destination": "Kandy",
+      "tripDate": "2026-10-19",
+      "startTime": "2026-10-19T08:30:00",
+      "expectedArrival": "2026-10-19T11:28:00",
+      "actualArrival": "2026-10-19T11:28:00",
+      "distanceKm": 115,
+      "status": "Completed",
+      "compliance": "Compliant"
+    },
+    {
+      "id": "TRP-1022",
+      "vehicleId": "VEH-002",
+      "driverName": "Kasun Silva",
+      "routeName": "Kandy → Peradeniya",
+      "origin": "Kandy",
+      "destination": "Peradeniya",
+      "tripDate": "2026-10-19",
+      "startTime": "2026-10-19T09:00:00",
+      "expectedArrival": "2026-10-19T09:28:00",
+      "actualArrival": "2026-10-19T09:28:00",
+      "distanceKm": 7,
+      "status": "Completed",
+      "compliance": "Compliant"
+    },
+    {
+      "id": "TRP-1021",
+      "vehicleId": "VEH-003",
+      "driverName": "Amara Fernando",
+      "routeName": "Peradeniya → Maharagama",
+      "origin": "Peradeniya",
+      "destination": "Maharagama",
+      "tripDate": "2026-10-19",
+      "startTime": "2026-10-19T08:00:00",
+      "expectedArrival": "2026-10-19T11:55:00",
+      "actualArrival": "2026-10-19T11:55:00",
+      "distanceKm": 120,
+      "status": "Completed",
+      "compliance": "Compliant"
+    }
   ]
 }
