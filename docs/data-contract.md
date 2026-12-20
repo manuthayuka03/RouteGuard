@@ -144,3 +144,23 @@ A trip is created from an authorization.
 | lng | 80.6337 |
 | speedKmh | 72 |
 | recordedAt | 2026-10-29T10:45:00 |
+
+## Trip reports, temporary (Member 4)
+
+SAMPLE DATA. Used by Trip History & Reports until the real `trips` collection exists. Same fields as Trips, plus the extra ones below.
+
+| Field | Example |
+|---|---|
+| id | TRP-1026 |
+| vehicleId | VEH-001 |
+| driverName | Nimal Perera |
+| routeName | Colombo → Kandy |
+| origin | Colombo |
+| destination | Kandy |
+| tripDate | 2026-10-20 |
+| startTime | 2026-10-20T08:30:00 |
+| expectedArrival | 2026-10-20T11:25:00 |
+| actualArrival | 2026-10-20T11:25:00 (or null) |
+| distanceKm | 115 |
+| status | In Progress / Completed / Delayed |
+| compliance | Compliant / Deviation |
