@@ -105,5 +105,46 @@
       "resolutionSummary": null,
       "reviewedAt": null
     }
+  ],
+    "incidents": [
+    {
+      "id": "INC-001",
+      "alertId": "ALT-001",
+      "vehicleId": "VEH-001",
+      "type": "Route Deviation",
+      "severity": "Critical",
+      "assignedOfficer": "D. Jayasinghe",
+      "status": "Resolved",
+      "updatedAt": "2026-10-21T11:20:00",
+      "findings": "Vehicle left the route because of a road closure.",
+      "actionsTaken": "Driver contacted and guided back to the route.",
+      "resolvedAt": "2026-10-21T11:20:00"
+    },
+    {
+      "id": "INC-002",
+      "alertId": "ALT-002",
+      "vehicleId": "VEH-002",
+      "type": "Route Deviation / Unexpected Stop",
+      "severity": "Critical",
+      "assignedOfficer": null,
+      "status": "Open",
+      "updatedAt": "2026-10-21T10:44:00",
+      "findings": null,
+      "actionsTaken": null,
+      "resolvedAt": null
+    },
+    {
+      "id": "INC-003",
+      "alertId": "ALT-007",
+      "vehicleId": "VEH-004",
+      "type": "Geofence Exit",
+      "severity": "High",
+      "assignedOfficer": "D. Jayasinghe",
+      "status": "Reviewing",
+      "updatedAt": "2026-10-21T10:30:00",
+      "findings": null,
+      "actionsTaken": null,
+      "resolvedAt": null
+    }
   ]
 }
