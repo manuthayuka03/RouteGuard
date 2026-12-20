@@ -103,12 +103,12 @@ export default function TripReport() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    setLoading(true);
-    setError('');
+    useEffect(() => {
     Promise.all([getTripById(tripId), getTripAlerts(tripId), getIncidents()])
       .then(([tripData, alertData, incidentData]) => {
+        setError('');
         setTrip(tripData);
+
         setAlerts(alertData);
         // Incidents link to a trip through their alert.
         const alertIds = alertData.map((a) => a.id);

@@ -53,11 +53,12 @@ export default function IncidentDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    setLoading(true);
-    setError('');
+    useEffect(() => {
     getIncidentById(incidentId)
-      .then((data) => setIncident(data))
+      .then((data) => {
+        setIncident(data);
+        setError('');
+      })
       .catch((err) =>
         setError(
           err.response?.status === 404

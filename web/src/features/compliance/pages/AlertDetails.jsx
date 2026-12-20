@@ -83,10 +83,11 @@ export default function AlertDetails() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    setLoading(true);
-    setError('');
     getAlertById(alertId)
-      .then((data) => setAlertData(data))
+      .then((data) => {
+        setAlertData(data);
+        setError('');
+      })
       .catch((err) =>
         setError(
           err.response?.status === 404
