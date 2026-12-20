@@ -130,6 +130,9 @@ A trip is created from an authorization.
 | assignedOfficer | D. Jayasinghe |
 | status | Open / Reviewing / Resolved |
 | updatedAt | 2026-10-21T10:44:00 |
+| findings | text (or null) |
+| actionsTaken | text (or null) |
+| resolvedAt | 2026-10-21T11:20:00 (or null) |
 
 ## Vehicle positions, live (Member 3)
 
