@@ -33,9 +33,9 @@ export async function getIncidents() {
 // One incident by id, together with its related alert.
 // "_expand=alert" works because incident.alertId points to an alert.
 export async function getIncidentById(id) {
-  const { data } = await api.get(`/incidents/${encodeURIComponent(id)}`, {
-    params: { _expand: ['vehicle', 'alert'] },
-  });
+  const { data } = await api.get(
+    `/incidents/${encodeURIComponent(id)}?_expand=vehicle&_expand=alert`
+  );
   return data;
 }
 
