@@ -4,6 +4,7 @@ import IncidentManagement from './pages/IncidentManagement';
 import AlertDetails from './pages/AlertDetails';
 import ReviewAlert from './pages/ReviewAlert';
 import IncidentDetails from './pages/IncidentDetails';
+import ManageIncident from './pages/ManageIncident';
 
 
 // Member 4's pages (officer portal).
@@ -28,6 +29,10 @@ export const complianceRoutes = [
   {
     path: '/officer/incidents/:incidentId',
     element: <IncidentDetails />,
+  },
+  {
+    path: '/officer/incidents/:incidentId/manage',
+    element: <ManageIncident />,
   },
   {
     path: '/officer/reports',
