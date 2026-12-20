@@ -161,7 +161,14 @@
       "actualArrival": "2026-10-20T11:25:00",
       "distanceKm": 115,
       "status": "Completed",
-      "compliance": "Compliant"
+      "compliance": "Compliant",
+            "actualDeparture": "2026-10-20T08:30:00",
+      "checkpoints": [
+        { "name": "Colombo", "time": "2026-10-20T08:30:00", "event": "Trip Started" },
+        { "name": "Kadawatha", "time": "2026-10-20T09:15:00", "event": "Passed Kadawatha" },
+        { "name": "Kurunegala", "time": "2026-10-20T10:45:00", "event": "Passed Kurunegala" },
+        { "name": "Kandy", "time": "2026-10-20T11:25:00", "event": "Arrived at Kandy" }
+      ]
     },
     {
       "id": "TRP-1025",
@@ -191,7 +198,13 @@
       "actualArrival": "2026-10-20T12:10:00",
       "distanceKm": 120,
       "status": "Completed",
-      "compliance": "Deviation"
+      "compliance": "Deviation",
+            "actualDeparture": "2026-10-20T08:00:00",
+      "checkpoints": [
+        { "name": "Peradeniya", "time": "2026-10-20T08:00:00", "event": "Trip Started" },
+        { "name": "Kegalle", "time": "2026-10-20T09:30:00", "event": "Passed Kegalle" },
+        { "name": "Maharagama", "time": "2026-10-20T12:10:00", "event": "Arrived at Maharagama" }
+      ]
     },
     {
       "id": "TRP-1023",

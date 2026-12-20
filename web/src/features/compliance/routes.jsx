@@ -5,6 +5,7 @@ import ReviewAlert from './pages/ReviewAlert';
 import IncidentDetails from './pages/IncidentDetails';
 import ManageIncident from './pages/ManageIncident';
 import TripHistory from './pages/TripHistory';
+import TripReport from './pages/TripReport';
 
 // Member 4's pages (officer portal).
 export const complianceRoutes = [
@@ -36,5 +37,9 @@ export const complianceRoutes = [
     {
     path: '/officer/reports',
     element: <TripHistory />,
+  },
+  {
+    path: '/officer/reports/:tripId',
+    element: <TripReport />,
   },
 ];
