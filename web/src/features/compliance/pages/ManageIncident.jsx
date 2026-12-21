@@ -5,8 +5,14 @@ import {
   Box,
   Button,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   MenuItem,
   Paper,
+  Snackbar,
   TextField,
   Typography,
 } from '@mui/material';
@@ -62,20 +68,46 @@ export default function ManageIncident() {
   const [findings, setFindings] = useState('');
   const [actionsTaken, setActionsTaken] = useState('');
 
-  // Form messages
+  // What is saved right now. Used to know if the officer changed anything.
+  const [saved, setSaved] = useState({
+    managed: false,
+    assignedOfficer: 'Unassigned',
+    status: 'Open',
+    findings: '',
+    actionsTaken: '',
+  });
+
+  // Form messages and popups
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [toast, setToast] = useState('');
 
   useEffect(() => {
     getIncidentById(incidentId)
       .then((data) => {
         setIncident(data);
         // Fill the form with what is already saved.
-        setAssignedOfficer(data.assignedOfficer ?? 'Unassigned');
+        const officer = data.assignedOfficer ?? 'Unassigned';
+        const savedFindings = data.findings ?? '';
+        const savedActions = data.actionsTaken ?? '';
+        setAssignedOfficer(officer);
         setStatus(data.status);
-        setFindings(data.findings ?? '');
-        setActionsTaken(data.actionsTaken ?? '');
+        setFindings(savedFindings);
+        setActionsTaken(savedActions);
+        setSaved({
+          // "managed" = someone already worked on this incident.
+          managed:
+            officer !== 'Unassigned' ||
+            data.status !== 'Open' ||
+            Boolean(savedFindings) ||
+            Boolean(savedActions),
+          assignedOfficer: officer,
+          status: data.status,
+          findings: savedFindings.trim(),
+          actionsTaken: savedActions.trim(),
+        });
       })
       .catch((err) =>
         setLoadError(
@@ -86,6 +118,16 @@ export default function ManageIncident() {
       )
       .finally(() => setLoading(false));
   }, [incidentId]);
+
+  // Did the officer change anything since the last save?
+  const hasChanges =
+    assignedOfficer !== saved.assignedOfficer ||
+    status !== saved.status ||
+    findings.trim() !== saved.findings ||
+    actionsTaken.trim() !== saved.actionsTaken;
+
+  // Big action that needs a confirm popup: closing the incident (and its alert).
+  const closesIncident = status === 'Resolved' && saved.status !== 'Resolved';
 
   // Check the form. Returns true if everything is OK.
   const validate = () => {
@@ -105,29 +147,68 @@ export default function ManageIncident() {
     return Object.keys(found).length === 0;
   };
 
-  const handleSave = async () => {
-    if (saving) return; // stops a double click from saving twice
+  // Step 1: the officer clicks the button.
+  const handleSaveClick = () => {
+    if (saving) return;
     if (!validate()) return;
+    if (closesIncident) {
+      setConfirmOpen(true);
+    } else {
+      doSave();
+    }
+  };
+
+  // Step 2: really save (after the popup, if one was needed).
+  const doSave = async () => {
+    setConfirmOpen(false);
+    if (saving) return; // stops a double click from saving twice
+
+    const wasManaged = saved.managed;
 
     setSaving(true);
     setSaveError('');
     try {
-      await updateIncident(incidentId, {
+      const updated = await updateIncident(incidentId, {
         assignedOfficer: assignedOfficer === 'Unassigned' ? null : assignedOfficer,
         status,
         findings: findings.trim() || null,
         actionsTaken: actionsTaken.trim() || null,
       });
+
       // A resolved incident also closes its alert, so they never disagree.
       if (status === 'Resolved' && incident.alertId) {
         await resolveAlert(incident.alertId);
       }
-      navigate(`/officer/incidents/${incidentId}`);
+
+      // Show the new "Last Updated" and resolution date on this page.
+      setIncident((current) => ({ ...current, ...updated }));
+
+      // Remember what is saved now, so the button greys out again.
+      setSaved({
+        managed: true,
+        assignedOfficer,
+        status,
+        findings: findings.trim(),
+        actionsTaken: actionsTaken.trim(),
+      });
+
+      // The popup shows only when an existing incident was edited.
+      if (wasManaged) setToast('Incident updated.');
     } catch {
       setSaveError('Could not save the incident. Check that "npm run mock" is running.');
-      setSaving(false);
     }
+    setSaving(false);
   };
+
+  // Button text
+  const buttonText = saving
+    ? 'Saving...'
+    : saved.managed
+      ? 'Update Incident'
+      : 'Save Changes';
+
+  // An incident can only be saved after a change.
+  const buttonDisabled = saving || !hasChanges;
 
   if (loading) {
     return (
@@ -248,11 +329,27 @@ export default function ManageIncident() {
           helperText={errors.actionsTaken}
         />
 
-        {status === 'Resolved' && (
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
-            The resolution date will be saved automatically, and the related alert
-            ({incident.alertId}) will be marked Resolved.
-          </Typography>
+        {/* Green message: shown once the incident is resolved. */}
+        {saved.status === 'Resolved' && (
+          <Alert
+            severity="success"
+            sx={{ mt: 2 }}
+            action={
+              incident.alertId && (
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => navigate(`/officer/alert-centre/${incident.alertId}`)}
+                >
+                  View Alert
+                </Button>
+              )
+            }
+          >
+            {incident.resolvedAt
+              ? `Incident resolved on ${formatDate(incident.resolvedAt)}. Alert ${incident.alertId} is closed.`
+              : `Incident resolved. Alert ${incident.alertId} is closed.`}
+          </Alert>
         )}
       </Paper>
 
@@ -264,10 +361,39 @@ export default function ManageIncident() {
         >
           Back to Incident Details
         </Button>
-        <Button variant="contained" disabled={saving} onClick={handleSave}>
-          {saving ? 'Saving...' : 'Save Changes'}
+        <Button variant="contained" disabled={buttonDisabled} onClick={handleSaveClick}>
+          {buttonText}
         </Button>
       </Box>
+
+      {/* Confirm popup: only when the incident is being resolved */}
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <DialogTitle>Confirm resolution</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            This will mark {incident.id} as Resolved, save the resolution date and
+            close its related alert ({incident.alertId}).
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
+          <Button variant="contained" onClick={doSave}>
+            Confirm
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* "Incident updated." popup */}
+      <Snackbar
+        open={Boolean(toast)}
+        autoHideDuration={3000}
+        onClose={() => setToast('')}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity="success" variant="filled" onClose={() => setToast('')}>
+          {toast}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

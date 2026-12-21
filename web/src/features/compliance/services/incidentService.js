@@ -62,3 +62,34 @@ export async function resolveAlert(alertId) {
   });
   return data;
 }
+// The incident that belongs to one alert (or null if there is none yet).
+export async function getIncidentByAlertId(alertId) {
+  const { data } = await api.get('/incidents', { params: { alertId } });
+  return data[0] ?? null;
+}
+
+// Opens a new incident for an alert. Status starts as Open, no officer yet.
+// The new id is INC-004, INC-005 ... (next number after the highest one).
+export async function createIncidentFromAlert(alert) {
+  const { data: all } = await api.get('/incidents');
+  const highest = all.reduce(
+    (max, item) => Math.max(max, Number(item.id.replace('INC-', '')) || 0),
+    0
+  );
+  const id = `INC-${String(highest + 1).padStart(3, '0')}`;
+
+  const { data } = await api.post('/incidents', {
+    id,
+    alertId: alert.id,
+    vehicleId: alert.vehicleId,
+    type: alert.type,
+    severity: alert.severity,
+    assignedOfficer: null,
+    status: 'Open',
+    updatedAt: nowIso(),
+    findings: null,
+    actionsTaken: null,
+    resolvedAt: null,
+  });
+  return data;
+}
