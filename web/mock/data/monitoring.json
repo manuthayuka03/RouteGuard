@@ -1,1 +1,1502 @@
-{}
+{
+ "monitoringVehicles": [
+  {
+   "id": "VEH-001",
+   "registrationNumber": "WP-1234",
+   "type": "Passenger bus",
+   "trackerId": "GPS-001234",
+   "driverName": "Nimal Perera",
+   "tripId": "TRP-1042",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "In Progress",
+   "compliance": "Compliant",
+   "movement": "On Route",
+   "gps": "Online",
+   "speedKmh": 48,
+   "lat": 7.0707,
+   "lng": 80.0166,
+   "recordedAt": "2026-10-30T10:45:08",
+   "progressPercent": 26,
+   "distanceRemainingKm": 85,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9917,
+     79.9531
+    ],
+    [
+     7.0663,
+     80.0098
+    ],
+    [
+     7.0707,
+     80.0166
+    ]
+   ]
+  },
+  {
+   "id": "VEH-002",
+   "registrationNumber": "WP-5678",
+   "type": "Passenger van",
+   "trackerId": "GPS-005678",
+   "driverName": "Kasun Silva",
+   "tripId": "TRP-1041",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "Delayed",
+   "compliance": "Compliant",
+   "movement": "Stopped",
+   "gps": "Online",
+   "speedKmh": 0,
+   "lat": 7.2125,
+   "lng": 80.2561,
+   "recordedAt": "2026-10-30T10:45:08",
+   "progressPercent": 55,
+   "distanceRemainingKm": 52,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9917,
+     79.9531
+    ],
+    [
+     7.0663,
+     80.0098
+    ],
+    [
+     7.1211,
+     80.0953
+    ],
+    [
+     7.202,
+     80.1959
+    ],
+    [
+     7.2125,
+     80.2561
+    ]
+   ]
+  },
+  {
+   "id": "VEH-003",
+   "registrationNumber": "WP-9012",
+   "type": "Passenger van",
+   "trackerId": "GPS-009012",
+   "driverName": "Amara Fernando",
+   "tripId": "TRP-1040",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "In Progress",
+   "compliance": "Deviation",
+   "movement": "Route Deviation",
+   "gps": "Online",
+   "speedKmh": 36,
+   "lat": 7.167,
+   "lng": 80.3404,
+   "recordedAt": "2026-10-30T10:45:08",
+   "progressPercent": 62,
+   "distanceRemainingKm": 44,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9669,
+     79.9531
+    ],
+    [
+     7.0204,
+     80.0098
+    ],
+    [
+     7.0611,
+     80.0953
+    ],
+    [
+     7.137,
+     80.1959
+    ],
+    [
+     7.167,
+     80.3404
+    ]
+   ]
+  },
+  {
+   "id": "VEH-004",
+   "registrationNumber": "WP-3456",
+   "type": "Passenger bus",
+   "trackerId": "GPS-003456",
+   "driverName": "Sunil Jayasinghe",
+   "tripId": "TRP-1039",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "In Progress",
+   "compliance": "Compliant",
+   "movement": "On Route",
+   "gps": "Online",
+   "speedKmh": 52,
+   "lat": 7.234,
+   "lng": 80.4669,
+   "recordedAt": "2026-10-30T10:45:08",
+   "progressPercent": 71,
+   "distanceRemainingKm": 33,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9917,
+     79.9531
+    ],
+    [
+     7.0663,
+     80.0098
+    ],
+    [
+     7.1211,
+     80.0953
+    ],
+    [
+     7.202,
+     80.1959
+    ],
+    [
+     7.2282,
+     80.3464
+    ],
+    [
+     7.234,
+     80.4669
+    ]
+   ]
+  },
+  {
+   "id": "VEH-005",
+   "registrationNumber": "CP-7890",
+   "type": "Passenger van",
+   "trackerId": "GPS-007890",
+   "driverName": "Dilshan Kumara",
+   "tripId": "TRP-1038",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "In Progress",
+   "compliance": "Compliant",
+   "movement": "On Route",
+   "gps": "Unavailable",
+   "speedKmh": null,
+   "lat": 7.1373,
+   "lng": 80.1154,
+   "recordedAt": "2026-10-30T10:32:14",
+   "progressPercent": 40,
+   "distanceRemainingKm": 69,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9917,
+     79.9531
+    ],
+    [
+     7.0663,
+     80.0098
+    ],
+    [
+     7.1211,
+     80.0953
+    ],
+    [
+     7.1373,
+     80.1154
+    ]
+   ]
+  },
+  {
+   "id": "VEH-006",
+   "registrationNumber": "CP-3456",
+   "type": "Passenger van",
+   "trackerId": "GPS-003456",
+   "driverName": "Ruwan Kumara",
+   "tripId": "TRP-1037",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "In Progress",
+   "compliance": "Compliant",
+   "movement": "On Route",
+   "gps": "Online",
+   "speedKmh": 44,
+   "lat": 7.1014,
+   "lng": 80.0645,
+   "recordedAt": "2026-10-30T10:45:08",
+   "progressPercent": 33,
+   "distanceRemainingKm": 77,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9917,
+     79.9531
+    ],
+    [
+     7.0663,
+     80.0098
+    ],
+    [
+     7.1014,
+     80.0645
+    ]
+   ]
+  },
+  {
+   "id": "VEH-007",
+   "registrationNumber": "SP-7890",
+   "type": "Passenger bus",
+   "trackerId": "GPS-007890",
+   "driverName": "Dilani de Silva",
+   "tripId": "TRP-1036",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "In Progress",
+   "compliance": "Compliant",
+   "movement": "On Route",
+   "gps": "Online",
+   "speedKmh": 57,
+   "lat": 7.2476,
+   "lng": 80.5575,
+   "recordedAt": "2026-10-30T10:45:08",
+   "progressPercent": 81,
+   "distanceRemainingKm": 22,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9917,
+     79.9531
+    ],
+    [
+     7.0663,
+     80.0098
+    ],
+    [
+     7.1211,
+     80.0953
+    ],
+    [
+     7.202,
+     80.1959
+    ],
+    [
+     7.2282,
+     80.3464
+    ],
+    [
+     7.2367,
+     80.5236
+    ],
+    [
+     7.2476,
+     80.5575
+    ]
+   ]
+  },
+  {
+   "id": "VEH-008",
+   "registrationNumber": "NW-2468",
+   "type": "Passenger van",
+   "trackerId": "GPS-002468",
+   "driverName": "Saman Bandara",
+   "tripId": "TRP-1035",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "In Progress",
+   "compliance": "Compliant",
+   "movement": "Stopped",
+   "gps": "Online",
+   "speedKmh": 0,
+   "lat": 7.0245,
+   "lng": 79.978,
+   "recordedAt": "2026-10-30T10:45:08",
+   "progressPercent": 18,
+   "distanceRemainingKm": 94,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9917,
+     79.9531
+    ],
+    [
+     7.0245,
+     79.978
+    ]
+   ]
+  },
+  {
+   "id": "VEH-009",
+   "registrationNumber": "WP-1357",
+   "type": "Passenger van",
+   "trackerId": "GPS-001357",
+   "driverName": "Tharindu Dias",
+   "tripId": "TRP-1034",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "In Progress",
+   "compliance": "Compliant",
+   "movement": "On Route",
+   "gps": "Online",
+   "speedKmh": 41,
+   "lat": 7.1826,
+   "lng": 80.1718,
+   "recordedAt": "2026-10-30T10:45:08",
+   "progressPercent": 47,
+   "distanceRemainingKm": 61,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9917,
+     79.9531
+    ],
+    [
+     7.0663,
+     80.0098
+    ],
+    [
+     7.1211,
+     80.0953
+    ],
+    [
+     7.1826,
+     80.1718
+    ]
+   ]
+  },
+  {
+   "id": "VEH-010",
+   "registrationNumber": "CP-8024",
+   "type": "Passenger bus",
+   "trackerId": "GPS-008024",
+   "driverName": "Ishara Peiris",
+   "tripId": "TRP-1033",
+   "origin": "Colombo",
+   "destination": "Kandy",
+   "startTime": "2026-10-30T08:30:00",
+   "expectedArrival": "2026-10-30T11:30:00",
+   "status": "In Progress",
+   "compliance": "Compliant",
+   "movement": "On Route",
+   "gps": "Online",
+   "speedKmh": 50,
+   "lat": 7.2656,
+   "lng": 80.6021,
+   "recordedAt": "2026-10-30T10:45:08",
+   "progressPercent": 90,
+   "distanceRemainingKm": 11,
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "actualRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     6.9917,
+     79.9531
+    ],
+    [
+     7.0663,
+     80.0098
+    ],
+    [
+     7.1211,
+     80.0953
+    ],
+    [
+     7.202,
+     80.1959
+    ],
+    [
+     7.2282,
+     80.3464
+    ],
+    [
+     7.2367,
+     80.5236
+    ],
+    [
+     7.2594,
+     80.5942
+    ],
+    [
+     7.2656,
+     80.6021
+    ]
+   ]
+  }
+ ],
+ "historyTrips": [
+  {
+   "id": "TRP-20261030-014",
+   "vehicleId": "VEH-001",
+   "date": "2026-10-30",
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "points": [
+    {
+     "time": "08:30",
+     "lat": 6.9344,
+     "lng": 79.8428,
+     "speedKmh": 0
+    },
+    {
+     "time": "08:45",
+     "lat": 6.9726,
+     "lng": 79.9163,
+     "speedKmh": 43
+    },
+    {
+     "time": "09:00",
+     "lat": 7.0166,
+     "lng": 79.972,
+     "speedKmh": 50
+    },
+    {
+     "time": "09:15",
+     "lat": 7.0663,
+     "lng": 80.0098,
+     "speedKmh": 57
+    },
+    {
+     "time": "09:30",
+     "lat": 7.1028,
+     "lng": 80.0668,
+     "speedKmh": 41
+    },
+    {
+     "time": "09:45",
+     "lat": 7.1481,
+     "lng": 80.1288,
+     "speedKmh": 48
+    },
+    {
+     "time": "10:00",
+     "lat": 7.202,
+     "lng": 80.1959,
+     "speedKmh": 55
+    },
+    {
+     "time": "10:15",
+     "lat": 7.2195,
+     "lng": 80.2962,
+     "speedKmh": 39
+    },
+    {
+     "time": "10:30",
+     "lat": 7.231,
+     "lng": 80.4055,
+     "speedKmh": 46
+    },
+    {
+     "time": "10:45",
+     "lat": 7.2367,
+     "lng": 80.5236,
+     "speedKmh": 53
+    },
+    {
+     "time": "11:00",
+     "lat": 7.2518,
+     "lng": 80.5707,
+     "speedKmh": 37
+    },
+    {
+     "time": "11:15",
+     "lat": 7.2698,
+     "lng": 80.6074,
+     "speedKmh": 44
+    },
+    {
+     "time": "11:30",
+     "lat": 7.2906,
+     "lng": 80.6337,
+     "speedKmh": 0
+    }
+   ]
+  },
+  {
+   "id": "TRP-20261029-009",
+   "vehicleId": "VEH-001",
+   "date": "2026-10-29",
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "points": [
+    {
+     "time": "08:30",
+     "lat": 6.9344,
+     "lng": 79.8428,
+     "speedKmh": 0
+    },
+    {
+     "time": "08:45",
+     "lat": 6.9739,
+     "lng": 79.9163,
+     "speedKmh": 43
+    },
+    {
+     "time": "09:00",
+     "lat": 7.019,
+     "lng": 79.972,
+     "speedKmh": 50
+    },
+    {
+     "time": "09:15",
+     "lat": 7.0699,
+     "lng": 80.0098,
+     "speedKmh": 57
+    },
+    {
+     "time": "09:30",
+     "lat": 7.1071,
+     "lng": 80.0668,
+     "speedKmh": 41
+    },
+    {
+     "time": "09:45",
+     "lat": 7.1528,
+     "lng": 80.1288,
+     "speedKmh": 48
+    },
+    {
+     "time": "10:00",
+     "lat": 7.207,
+     "lng": 80.1959,
+     "speedKmh": 55
+    },
+    {
+     "time": "10:15",
+     "lat": 7.2242,
+     "lng": 80.2962,
+     "speedKmh": 39
+    },
+    {
+     "time": "10:30",
+     "lat": 7.2353,
+     "lng": 80.4055,
+     "speedKmh": 46
+    },
+    {
+     "time": "10:45",
+     "lat": 7.2403,
+     "lng": 80.5236,
+     "speedKmh": 53
+    },
+    {
+     "time": "11:00",
+     "lat": 7.2543,
+     "lng": 80.5707,
+     "speedKmh": 37
+    },
+    {
+     "time": "11:15",
+     "lat": 7.2711,
+     "lng": 80.6074,
+     "speedKmh": 44
+    },
+    {
+     "time": "11:30",
+     "lat": 7.2906,
+     "lng": 80.6337,
+     "speedKmh": 0
+    }
+   ]
+  },
+  {
+   "id": "TRP-20261030-015",
+   "vehicleId": "VEH-002",
+   "date": "2026-10-30",
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "points": [
+    {
+     "time": "08:30",
+     "lat": 6.9344,
+     "lng": 79.8428,
+     "speedKmh": 0
+    },
+    {
+     "time": "08:45",
+     "lat": 6.9701,
+     "lng": 79.9163,
+     "speedKmh": 43
+    },
+    {
+     "time": "09:00",
+     "lat": 7.0117,
+     "lng": 79.972,
+     "speedKmh": 50
+    },
+    {
+     "time": "09:15",
+     "lat": 7.0593,
+     "lng": 80.0098,
+     "speedKmh": 57
+    },
+    {
+     "time": "09:30",
+     "lat": 7.0944,
+     "lng": 80.0668,
+     "speedKmh": 41
+    },
+    {
+     "time": "09:45",
+     "lat": 7.1386,
+     "lng": 80.1288,
+     "speedKmh": 48
+    },
+    {
+     "time": "10:00",
+     "lat": 7.192,
+     "lng": 80.1959,
+     "speedKmh": 55
+    },
+    {
+     "time": "10:15",
+     "lat": 7.21,
+     "lng": 80.2962,
+     "speedKmh": 39
+    },
+    {
+     "time": "10:30",
+     "lat": 7.2226,
+     "lng": 80.4055,
+     "speedKmh": 46
+    },
+    {
+     "time": "10:45",
+     "lat": 7.2297,
+     "lng": 80.5236,
+     "speedKmh": 53
+    },
+    {
+     "time": "11:00",
+     "lat": 7.247,
+     "lng": 80.5707,
+     "speedKmh": 37
+    },
+    {
+     "time": "11:15",
+     "lat": 7.2673,
+     "lng": 80.6074,
+     "speedKmh": 44
+    },
+    {
+     "time": "11:30",
+     "lat": 7.2906,
+     "lng": 80.6337,
+     "speedKmh": 0
+    }
+   ]
+  },
+  {
+   "id": "TRP-20261030-016",
+   "vehicleId": "VEH-003",
+   "date": "2026-10-30",
+   "plannedRoute": [
+    [
+     6.9344,
+     79.8428
+    ],
+    [
+     7.0013,
+     79.9531
+    ],
+    [
+     7.084,
+     80.0098
+    ],
+    [
+     7.1442,
+     80.0953
+    ],
+    [
+     7.227,
+     80.1959
+    ],
+    [
+     7.2513,
+     80.3464
+    ],
+    [
+     7.2544,
+     80.5236
+    ],
+    [
+     7.269,
+     80.5942
+    ],
+    [
+     7.2906,
+     80.6337
+    ]
+   ],
+   "points": [
+    {
+     "time": "08:30",
+     "lat": 6.9344,
+     "lng": 79.8428,
+     "speedKmh": 0
+    },
+    {
+     "time": "08:45",
+     "lat": 6.9561,
+     "lng": 79.9163,
+     "speedKmh": 43
+    },
+    {
+     "time": "09:00",
+     "lat": 6.9847,
+     "lng": 79.972,
+     "speedKmh": 50
+    },
+    {
+     "time": "09:15",
+     "lat": 7.0204,
+     "lng": 80.0098,
+     "speedKmh": 57
+    },
+    {
+     "time": "09:30",
+     "lat": 7.0475,
+     "lng": 80.0668,
+     "speedKmh": 41
+    },
+    {
+     "time": "09:45",
+     "lat": 7.0864,
+     "lng": 80.1288,
+     "speedKmh": 48
+    },
+    {
+     "time": "10:00",
+     "lat": 7.137,
+     "lng": 80.1959,
+     "speedKmh": 55
+    },
+    {
+     "time": "10:15",
+     "lat": 7.1578,
+     "lng": 80.2962,
+     "speedKmh": 39
+    },
+    {
+     "time": "10:30",
+     "lat": 7.1757,
+     "lng": 80.4055,
+     "speedKmh": 46
+    },
+    {
+     "time": "10:45",
+     "lat": 7.1908,
+     "lng": 80.5236,
+     "speedKmh": 53
+    },
+    {
+     "time": "11:00",
+     "lat": 7.22,
+     "lng": 80.5707,
+     "speedKmh": 37
+    },
+    {
+     "time": "11:15",
+     "lat": 7.2533,
+     "lng": 80.6074,
+     "speedKmh": 44
+    },
+    {
+     "time": "11:30",
+     "lat": 7.2906,
+     "lng": 80.6337,
+     "speedKmh": 0
+    }
+   ]
+  }
+ ],
+ "officerDashboard": {
+  "kpis": [
+   {
+    "label": "Active Vehicles",
+    "value": 128,
+    "note": "Fleet currently monitored",
+    "badge": "+4",
+    "tone": "info"
+   },
+   {
+    "label": "Active Trips",
+    "value": 42,
+    "note": "Trips currently in progress",
+    "badge": "8 delayed",
+    "tone": "warning"
+   },
+   {
+    "label": "Delays",
+    "value": 8,
+    "note": "Trips behind schedule",
+    "badge": "3 critical",
+    "tone": "error"
+   },
+   {
+    "label": "Active Alerts",
+    "value": 5,
+    "note": "Awaiting officer review",
+    "badge": "2 critical",
+    "tone": "error"
+   }
+  ],
+  "distribution": [
+   {
+    "label": "Ongoing (on time)",
+    "value": 34,
+    "color": "#3563E0"
+   },
+   {
+    "label": "Completed",
+    "value": 64,
+    "color": "#667287"
+   },
+   {
+    "label": "Delayed",
+    "value": 8,
+    "color": "#E8A33D"
+   },
+   {
+    "label": "Cancelled",
+    "value": 14,
+    "color": "#C93A32"
+   }
+  ],
+  "compliance": [
+   {
+    "day": "Mon",
+    "ok": 36,
+    "bad": 3
+   },
+   {
+    "day": "Tue",
+    "ok": 42,
+    "bad": 2
+   },
+   {
+    "day": "Wed",
+    "ok": 48,
+    "bad": 4
+   },
+   {
+    "day": "Thu",
+    "ok": 54,
+    "bad": 2
+   },
+   {
+    "day": "Fri",
+    "ok": 50,
+    "bad": 5
+   },
+   {
+    "day": "Sat",
+    "ok": 46,
+    "bad": 3
+   },
+   {
+    "day": "Sun",
+    "ok": 52,
+    "bad": 2
+   }
+  ],
+  "alerts": [
+   {
+    "id": "ALT-003",
+    "vehicleId": "VEH-003",
+    "title": "Unexpected stop",
+    "badge": "Medium",
+    "tone": "warning",
+    "text": "Vehicle WP-9012 stopped outside its planned stop.",
+    "driver": "Amara Fernando",
+    "time": "09:42 AM"
+   },
+   {
+    "id": "ALT-001",
+    "vehicleId": "VEH-001",
+    "title": "Route deviation",
+    "severity": "Critical",
+    "badge": "Resolved",
+    "tone": "success",
+    "text": "WP-1234 returned to its planned route. Incident INC-001 awaiting review.",
+    "driver": "Nimal Perera",
+    "time": "08:15 AM"
+   },
+   {
+    "id": "ALT-002",
+    "vehicleId": "VEH-002",
+    "title": "Trip delayed",
+    "badge": "High",
+    "tone": "error",
+    "text": "Vehicle WP-5678 is running late.",
+    "driver": "Kasun Silva",
+    "time": "07:58 AM"
+   }
+  ],
+  "incidents": [
+   {
+    "id": "INC-001",
+    "vehicleId": "VEH-001",
+    "vehicle": "WP-1234",
+    "type": "Route deviation",
+    "severity": "Critical",
+    "status": "Open",
+    "driver": "Nimal Perera",
+    "route": "Colombo–Kandy"
+   },
+   {
+    "id": "INC-002",
+    "vehicleId": "VEH-002",
+    "vehicle": "WP-5678",
+    "type": "Unexpected stop",
+    "severity": "Medium",
+    "status": "Reviewing",
+    "driver": "Kasun Silva",
+    "route": "Kandy–Peradeniya"
+   },
+   {
+    "id": "INC-003",
+    "vehicleId": "VEH-003",
+    "vehicle": "WP-9012",
+    "type": "Trip delay",
+    "severity": "High",
+    "status": "Open",
+    "driver": "Amara Fernando",
+    "route": "Peradeniya–Maharagama"
+   }
+  ]
+ }
+}
