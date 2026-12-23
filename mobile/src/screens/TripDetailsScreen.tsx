@@ -27,6 +27,9 @@ import {
   ClipboardList,
 } from 'lucide-react-native';
 
+import { useTrip } from '../context/TripContext';
+import { TRIPS } from '../data/trips';
+
 type Trip = {
   id: string;
   title: string;
@@ -64,7 +67,7 @@ const COLORS = {
   green: '#4ADE80',
 };
 
-// Display alerts on web and mobile
+// Display messages on web and mobile
 function showMessage(title: string, message: string) {
   if (Platform.OS === 'web') {
     globalThis.alert(`${title}\n\n${message}`);
@@ -155,7 +158,67 @@ export default function TripDetailsScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
 
-  const trip = route?.params?.trip;
+  const {
+    activeTrip,
+    startTrip,
+    isTripCompleted,
+  } = useTrip();
+
+  const selectedTripId =
+    route?.params?.tripId ??
+    route?.params?.trip?.id;
+
+  const assignedTrip = TRIPS.find(
+    (item) => item.id === selectedTripId
+  );
+
+  const trip: Trip | undefined = assignedTrip
+    ? {
+        ...assignedTrip,
+        driverName:
+          route?.params?.trip?.id === assignedTrip.id
+            ? route?.params?.trip?.driverName
+            : undefined,
+      }
+    : route?.params?.trip;
+
+  // Get the current trip status from shared state
+  const isActive =
+    !!trip && activeTrip?.tripId === trip.id;
+
+  const isCompleted =
+    !!trip && isTripCompleted(trip.id);
+
+  const isScheduled =
+    !!trip &&
+    !isActive &&
+    !isCompleted &&
+    ['scheduled', 'active'].includes(
+      trip.status.toLowerCase()
+    );
+
+  const hasAnotherActiveTrip =
+    !!activeTrip && activeTrip.tripId !== trip?.id;
+
+  const canStart =
+    !isCompleted &&
+    !hasAnotherActiveTrip &&
+    (isScheduled || isActive);
+
+  const tripStatus = isCompleted
+    ? 'Completed'
+    : isActive
+    ? 'Active'
+    : isScheduled
+    ? 'Scheduled'
+    : trip?.status ?? 'Unavailable';
+
+  const statusColor =
+    isActive || isCompleted
+      ? COLORS.green
+      : isScheduled
+      ? COLORS.orange
+      : COLORS.lightText;
 
   const goBack = () => {
     if (navigation.canGoBack()) {
@@ -165,7 +228,7 @@ export default function TripDetailsScreen({
     }
   };
 
-  // Start trip monitoring in development mode
+  // Start or resume the selected trip
   const handleStartTrip = () => {
     if (!trip) {
       return;
@@ -179,9 +242,36 @@ export default function TripDetailsScreen({
       return;
     }
 
+    if (isCompleted) {
+      showMessage(
+        'Trip completed',
+        'This journey has already been completed.'
+      );
+      return;
+    }
+
+    if (hasAnotherActiveTrip) {
+      showMessage(
+        'Active trip in progress',
+        'Complete your current journey before starting another trip.'
+      );
+      return;
+    }
+
+    if (!canStart) {
+      return;
+    }
+
+    if (!isActive) {
+      startTrip(trip.id);
+    }
+
     navigation.navigate('LiveTrip', {
       tripId: trip.id,
-      trip: trip,
+      trip: {
+        ...trip,
+        status: 'Active',
+      },
     });
   };
 
@@ -253,14 +343,6 @@ export default function TripDetailsScreen({
     );
   }
 
-  const isActive =
-    trip.status.toLowerCase() === 'active';
-
-  const isScheduled =
-    trip.status.toLowerCase() === 'scheduled';
-
-  const canStart = isScheduled || isActive;
-
   return (
     <View style={styles.root}>
       <StatusBar barStyle="dark-content" />
@@ -312,11 +394,7 @@ export default function TripDetailsScreen({
                   style={[
                     styles.statusDot,
                     {
-                      backgroundColor: isActive
-                        ? COLORS.green
-                        : isScheduled
-                        ? COLORS.orange
-                        : COLORS.lightText,
+                      backgroundColor: statusColor,
                     },
                   ]}
                 />
@@ -325,15 +403,11 @@ export default function TripDetailsScreen({
                   style={[
                     styles.statusText,
                     {
-                      color: isActive
-                        ? COLORS.green
-                        : isScheduled
-                        ? COLORS.orange
-                        : COLORS.lightText,
+                      color: statusColor,
                     },
                   ]}
                 >
-                  {trip.status}
+                  {tripStatus}
                 </Text>
               </View>
             </View>
@@ -440,7 +514,6 @@ export default function TripDetailsScreen({
           </View>
         </ScrollView>
 
-        {/* Start or resume the selected trip */}
         <View
           style={[
             styles.footer,
@@ -479,7 +552,11 @@ export default function TripDetailsScreen({
               />
 
               <Text style={styles.startButtonText}>
-                {isActive
+                {isCompleted
+                  ? 'Trip Completed'
+                  : hasAnotherActiveTrip
+                  ? 'Trip in Progress'
+                  : isActive
                   ? 'Resume Trip'
                   : isScheduled
                   ? 'Start Trip'
@@ -495,7 +572,11 @@ export default function TripDetailsScreen({
           </Pressable>
 
           <Text style={styles.footerText}>
-            {isActive
+            {isCompleted
+              ? 'This journey has already been completed'
+              : hasAnotherActiveTrip
+              ? 'Complete your current trip before starting another'
+              : isActive
               ? 'Continue your assigned journey'
               : isScheduled
               ? 'Start your journey when ready'

@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { usePreventRemove } from '@react-navigation/native';
 
 import Svg, {
   Rect,
@@ -43,6 +42,11 @@ import {
 import ConfirmationModal from '../components/ConfirmationModal';
 import type { ModalVariant } from '../components/ConfirmationModal';
 
+import { useTrip } from '../context/TripContext';
+import type { TripEvent } from '../context/TripContext';
+
+import { TRIPS } from '../data/trips';
+
 type Trip = {
   id: string;
   title: string;
@@ -53,21 +57,7 @@ type Trip = {
   status: string;
 };
 
-type TripAlert = {
-  id: string;
-  type: string;
-  title: string;
-  description: string;
-  time: string;
-};
-
-type EventType =
-  | 'normal'
-  | 'deviation'
-  | 'stop'
-  | 'gps'
-  | 'delay'
-  | 'speed';
+type EventType = TripEvent;
 
 type ModalType =
   | 'none'
@@ -197,10 +187,11 @@ const MODALS: Record<ModalType, ModalConfiguration> = {
   navigation: {
     title: 'Trip in progress',
     message:
-      'You have an active journey. Please complete your trip before leaving the Live Trip screen.',
-    variant: 'warning',
-    confirmText: 'Continue Trip',
-    showCancel: false,
+      'Your journey will remain active. You can return to the dashboard and resume your trip at any time.',
+    variant: 'info',
+    confirmText: 'Return to Dashboard',
+    cancelText: 'Continue Trip',
+    showCancel: true,
   },
 
   support: {
@@ -298,7 +289,6 @@ function RouteMap({
           fill="none"
         />
 
-        {/* Assigned route */}
         <Path
           d="M48 210 L96 160 L170 125 L185 70 L290 28"
           stroke="#FFFFFF"
@@ -316,7 +306,6 @@ function RouteMap({
           strokeLinejoin="round"
         />
 
-        {/* Travelled route */}
         <Path
           d="M48 210 L96 160 L170 125"
           stroke={COLORS.navy}
@@ -325,7 +314,6 @@ function RouteMap({
           strokeLinecap="round"
         />
 
-        {/* Simulated route deviation */}
         {deviated && (
           <Path
             d="M170 125 L235 160"
@@ -345,7 +333,6 @@ function RouteMap({
           strokeWidth={2}
         />
 
-        {/* Simulated vehicle position */}
         <Circle
           cx={currentX}
           cy={currentY}
@@ -366,8 +353,8 @@ function RouteMap({
             event === 'gps'
               ? '#94A3B8'
               : deviated
-                ? COLORS.red
-                : COLORS.blue
+              ? COLORS.red
+              : COLORS.blue
           }
           stroke="#FFFFFF"
           strokeWidth={3}
@@ -456,68 +443,144 @@ export default function LiveTripScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
 
-  const trip = route?.params?.trip;
+  const selectedTripId =
+    route?.params?.tripId ??
+    route?.params?.trip?.id;
 
-  const [event, setEvent] =
-    useState<EventType>('normal');
+  const trip =
+    TRIPS.find(
+      (item) => item.id === selectedTripId
+    ) ??
+    (
+      route?.params?.trip?.id === selectedTripId
+        ? route?.params?.trip
+        : undefined
+    );
 
-  const [alerts, setAlerts] =
-    useState<TripAlert[]>([]);
+  const {
+    activeTrip,
+    setTripEvent,
+    completeTrip,
+  } = useTrip();
 
-  const [startedAt] =
-    useState(() => Date.now());
+  const session =
+    activeTrip &&
+    activeTrip.tripId === trip?.id
+      ? activeTrip
+      : null;
+
+  const event =
+    session?.currentEvent ?? 'normal';
+
+  const alerts =
+    session?.alerts ?? [];
+
+  const startedAt =
+    session?.startedAt ?? 0;
 
   const [elapsedSeconds, setElapsedSeconds] =
-    useState(0);
+    useState(() =>
+      session
+        ? Math.max(
+            0,
+            Math.floor(
+              (Date.now() - session.startedAt) / 1000
+            )
+          )
+        : 0
+    );
 
-  const [completedAt, setCompletedAt] =
-    useState<number | null>(null);
+  const [tripCompleted, setTripCompleted] =
+    useState(false);
 
   const [activeModal, setActiveModal] =
     useState<ModalType>('none');
 
-  const modalConfiguration = MODALS[activeModal];
+  const modalConfiguration =
+    MODALS[activeModal];
 
   const completionNavigated = useRef(false);
 
-  const tripCompleted = completedAt !== null;
-
-  // Prevent leaving an active trip
-  usePreventRemove(
-    Boolean(trip) && !tripCompleted,
-    () => {
-      setActiveModal('navigation');
-    }
-  );
-
-  // Update elapsed time while the trip is active
+  // Update elapsed time using the shared start time
   useEffect(() => {
-    if (tripCompleted) {
+    if (!startedAt || tripCompleted) {
       return;
     }
 
-    const interval = setInterval(() => {
+    const updateElapsed = () => {
       setElapsedSeconds(
-        Math.floor(
-          (Date.now() - startedAt) / 1000
+        Math.max(
+          0,
+          Math.floor(
+            (Date.now() - startedAt) / 1000
+          )
         )
       );
-    }, 1000);
+    };
+
+    updateElapsed();
+
+    const interval =
+      setInterval(updateElapsed, 1000);
 
     return () => clearInterval(interval);
+
   }, [startedAt, tripCompleted]);
 
-  // Navigate to the completion screen once the trip ends
-  useEffect(() => {
+  const closeModal = () => {
+    setActiveModal('none');
+  };
+
+  // Return to the dashboard without ending the trip
+  const returnToDashboard = () => {
+    const homeRoute =
+      navigation.getState?.()?.routes?.find(
+        (item: { name: string }) =>
+          item.name === 'Home'
+      );
+
+    navigation.reset({
+      index: 0,
+      routes: [
+        {
+          name: 'Home',
+          params: homeRoute?.params,
+        },
+      ],
+    });
+  };
+
+  // Handle modal confirmation
+  const handleModalConfirm = () => {
+    const confirmedModal = activeModal;
+
+    setActiveModal('none');
+
+    if (confirmedModal === 'navigation') {
+      returnToDashboard();
+      return;
+    }
+
     if (
-      completedAt === null ||
+      confirmedModal !== 'endTrip' ||
+      !__DEV__ ||
       !trip ||
+      !session ||
       completionNavigated.current
     ) {
       return;
     }
 
     completionNavigated.current = true;
+
+    setTripCompleted(true);
+
+    const completedAt = Date.now();
+
+    completeTrip(
+      trip.id,
+      completedAt
+    );
 
     navigation.replace('TripCompletion', {
       trip: {
@@ -531,54 +594,25 @@ export default function LiveTripScreen({
         durationSeconds: Math.max(
           0,
           Math.floor(
-            (completedAt - startedAt) / 1000
+            (completedAt - session.startedAt) / 1000
           )
         ),
 
-        startedAt,
+        startedAt: session.startedAt,
         completedAt,
-        alerts,
+        alerts: session.alerts,
         simulated: true,
       },
     });
-  }, [
-    completedAt,
-    trip,
-    navigation,
-    startedAt,
-    alerts,
-  ]);
-
-  const closeModal = () => {
-    setActiveModal('none');
-  };
-
-  const handleModalConfirm = () => {
-    const confirmedModal = activeModal;
-
-    setActiveModal('none');
-
-    if (
-      confirmedModal === 'endTrip' &&
-      __DEV__ &&
-      trip &&
-      !tripCompleted
-    ) {
-      setCompletedAt(Date.now());
-    }
   };
 
   const handleBack = () => {
-    if (trip && !tripCompleted) {
+    if (session && !tripCompleted) {
       setActiveModal('navigation');
       return;
     }
 
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    } else {
-      navigation.navigate('Home');
-    }
+    returnToDashboard();
   };
 
   const remainingSeconds = Math.max(
@@ -602,43 +636,46 @@ export default function LiveTripScreen({
     event === 'gps'
       ? '—'
       : event === 'stop'
-        ? '0'
-        : event === 'speed'
-          ? '92'
-          : '48';
+      ? '0'
+      : event === 'speed'
+      ? '92'
+      : '48';
 
-  // Simulate events and record alerts in development mode
+  // Simulate and save an event in shared trip state
   const simulateEvent = (type: EventType) => {
     if (
       !__DEV__ ||
+      !trip ||
+      !session ||
       tripCompleted ||
       type === event
     ) {
       return;
     }
 
-    setEvent(type);
+    const alert =
+      type === 'normal'
+        ? undefined
+        : {
+            id: `${Date.now()}-${session.alerts.length}-${type}`,
+            type,
+            title: EVENTS[type].title,
+            description: EVENTS[type].description,
 
-    if (type !== 'normal') {
-      setAlerts((previous) => [
-        {
-          id: `${Date.now()}-${previous.length}`,
-          type,
-          title: EVENTS[type].title,
-          description: EVENTS[type].description,
+            time: new Date().toLocaleTimeString(
+              'en-US',
+              {
+                hour: 'numeric',
+                minute: '2-digit',
+              }
+            ),
+          };
 
-          time: new Date().toLocaleTimeString(
-            'en-US',
-            {
-              hour: 'numeric',
-              minute: '2-digit',
-            }
-          ),
-        },
-
-        ...previous,
-      ]);
-    }
+    setTripEvent(
+      trip.id,
+      type,
+      alert
+    );
   };
 
   const openEmergency = () => {
@@ -661,7 +698,7 @@ export default function LiveTripScreen({
 
   // Request confirmation before ending the trip
   const handleEndTrip = () => {
-    if (!trip || tripCompleted) {
+    if (!trip || !session || tripCompleted) {
       return;
     }
 
@@ -673,8 +710,8 @@ export default function LiveTripScreen({
     setActiveModal('endTrip');
   };
 
-  // Handle missing trip information
-  if (!trip) {
+  // Handle unavailable trips
+  if (!trip || !session || !__DEV__) {
     return (
       <View style={styles.emptyState}>
         <StatusBar barStyle="dark-content" />
@@ -685,7 +722,9 @@ export default function LiveTripScreen({
         />
 
         <Text style={styles.sectionTitle}>
-          Trip information unavailable
+          {!__DEV__
+            ? 'Trip monitoring unavailable'
+            : 'No active trip available'}
         </Text>
 
         <Pressable
@@ -717,7 +756,7 @@ export default function LiveTripScreen({
             <View style={styles.headerLeft}>
               <Pressable
                 onPress={handleBack}
-                accessibilityLabel="Go back"
+                accessibilityLabel="Return to dashboard"
                 accessibilityRole="button"
                 style={({ pressed }) => [
                   styles.backButton,
@@ -830,7 +869,6 @@ export default function LiveTripScreen({
           </View>
         </View>
 
-        {/* Current trip alert */}
         {event !== 'normal' && (
           <View
             accessibilityLiveRegion="polite"
@@ -924,7 +962,6 @@ export default function LiveTripScreen({
                   unit: 'km/h',
                   icon: Gauge,
                 },
-
                 {
                   label: 'Remaining',
                   value:
@@ -934,7 +971,6 @@ export default function LiveTripScreen({
                   unit: 'km',
                   icon: Route,
                 },
-
                 {
                   label: 'Elapsed time',
                   value: String(
@@ -1052,7 +1088,6 @@ export default function LiveTripScreen({
               />
             </Pressable>
 
-            {/* Development-only simulation controls */}
             {__DEV__ && (
               <View style={styles.demoCard}>
                 <Text style={styles.sectionTitle}>

@@ -5,7 +5,6 @@ import React, {
   ReactNode,
 } from 'react';
 
-// Trip alert type
 export type TripAlert = {
   id: string;
   type: string;
@@ -14,14 +13,21 @@ export type TripAlert = {
   time: string;
 };
 
-// Active trip information
+export type TripEvent =
+  | 'normal'
+  | 'deviation'
+  | 'stop'
+  | 'gps'
+  | 'delay'
+  | 'speed';
+
 export type ActiveTrip = {
   tripId: string;
   startedAt: number;
   alerts: TripAlert[];
+  currentEvent: TripEvent;
 };
 
-// Completed trip information
 export type CompletedTrip = {
   tripId: string;
   startedAt: number;
@@ -30,19 +36,25 @@ export type CompletedTrip = {
   alerts: TripAlert[];
 };
 
-// Shared trip state
 type TripState = {
   activeTrip: ActiveTrip | null;
   completedTrips: CompletedTrip[];
 };
 
-// Context type
 type TripContextType = {
   activeTrip: ActiveTrip | null;
   completedTrips: CompletedTrip[];
   startTrip: (tripId: string) => void;
   addAlert: (tripId: string, alert: TripAlert) => void;
-  completeTrip: (tripId: string) => void;
+  setTripEvent: (
+    tripId: string,
+    event: TripEvent,
+    alert?: TripAlert
+  ) => void;
+  completeTrip: (
+    tripId: string,
+    completedAt?: number
+  ) => void;
   isTripActive: (tripId: string) => boolean;
   isTripCompleted: (tripId: string) => boolean;
   resetTripState: () => void;
@@ -57,7 +69,6 @@ const TripContext = createContext<TripContextType | undefined>(
 );
 
 export function TripProvider({ children }: TripProviderProps) {
-
   const [state, setState] = useState<TripState>({
     activeTrip: null,
     completedTrips: [],
@@ -67,20 +78,18 @@ export function TripProvider({ children }: TripProviderProps) {
 
   // Start a new trip
   const startTrip = (tripId: string) => {
-
     const startedAt = Date.now();
 
     setState((previous) => {
-
       if (previous.activeTrip) {
         return previous;
       }
 
-      const alreadyCompleted = previous.completedTrips.some(
-        (trip) => trip.tripId === tripId
-      );
-
-      if (alreadyCompleted) {
+      if (
+        previous.completedTrips.some(
+          (trip) => trip.tripId === tripId
+        )
+      ) {
         return previous;
       }
 
@@ -90,29 +99,26 @@ export function TripProvider({ children }: TripProviderProps) {
           tripId,
           startedAt,
           alerts: [],
+          currentEvent: 'normal',
         },
       };
-
     });
-
   };
 
   // Record an alert for the active trip
   const addAlert = (tripId: string, alert: TripAlert) => {
-
     setState((previous) => {
-
       const currentTrip = previous.activeTrip;
 
       if (!currentTrip || currentTrip.tripId !== tripId) {
         return previous;
       }
 
-      const alreadyExists = currentTrip.alerts.some(
-        (item) => item.id === alert.id
-      );
-
-      if (alreadyExists) {
+      if (
+        currentTrip.alerts.some(
+          (item) => item.id === alert.id
+        )
+      ) {
         return previous;
       }
 
@@ -123,36 +129,67 @@ export function TripProvider({ children }: TripProviderProps) {
           alerts: [alert, ...currentTrip.alerts],
         },
       };
-
     });
+  };
 
+  // Save the current simulated event and alert
+  const setTripEvent = (
+    tripId: string,
+    event: TripEvent,
+    alert?: TripAlert
+  ) => {
+    setState((previous) => {
+      const currentTrip = previous.activeTrip;
+
+      if (
+        !currentTrip ||
+        currentTrip.tripId !== tripId ||
+        currentTrip.currentEvent === event
+      ) {
+        return previous;
+      }
+
+      const alerts =
+        alert &&
+        !currentTrip.alerts.some(
+          (item) => item.id === alert.id
+        )
+          ? [alert, ...currentTrip.alerts]
+          : currentTrip.alerts;
+
+      return {
+        ...previous,
+        activeTrip: {
+          ...currentTrip,
+          currentEvent: event,
+          alerts,
+        },
+      };
+    });
   };
 
   // Complete the current trip
-  const completeTrip = (tripId: string) => {
-
-    const completedAt = Date.now();
-
+  const completeTrip = (
+    tripId: string,
+    completedAt = Date.now()
+  ) => {
     setState((previous) => {
-
       const currentTrip = previous.activeTrip;
 
       if (!currentTrip || currentTrip.tripId !== tripId) {
         return previous;
       }
 
-      const durationSeconds = Math.max(
-        0,
-        Math.floor(
-          (completedAt - currentTrip.startedAt) / 1000
-        )
-      );
-
       const completedTrip: CompletedTrip = {
         tripId: currentTrip.tripId,
         startedAt: currentTrip.startedAt,
         completedAt,
-        durationSeconds,
+        durationSeconds: Math.max(
+          0,
+          Math.floor(
+            (completedAt - currentTrip.startedAt) / 1000
+          )
+        ),
         alerts: currentTrip.alerts,
       };
 
@@ -163,24 +200,17 @@ export function TripProvider({ children }: TripProviderProps) {
           ...previous.completedTrips,
         ],
       };
-
     });
-
   };
 
-  // Check whether a trip is active
-  const isTripActive = (tripId: string) => {
-    return activeTrip?.tripId === tripId;
-  };
+  const isTripActive = (tripId: string) =>
+    activeTrip?.tripId === tripId;
 
-  // Check whether a trip is completed
-  const isTripCompleted = (tripId: string) => {
-    return completedTrips.some(
+  const isTripCompleted = (tripId: string) =>
+    completedTrips.some(
       (trip) => trip.tripId === tripId
     );
-  };
 
-  // Clear trip information
   const resetTripState = () => {
     setState({
       activeTrip: null,
@@ -195,6 +225,7 @@ export function TripProvider({ children }: TripProviderProps) {
         completedTrips,
         startTrip,
         addAlert,
+        setTripEvent,
         completeTrip,
         isTripActive,
         isTripCompleted,
@@ -206,9 +237,7 @@ export function TripProvider({ children }: TripProviderProps) {
   );
 }
 
-// Access shared trip information
 export function useTrip() {
-
   const context = useContext(TripContext);
 
   if (!context) {
@@ -218,5 +247,4 @@ export function useTrip() {
   }
 
   return context;
-
 }

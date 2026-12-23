@@ -32,19 +32,10 @@ import {
   ClipboardList,
 } from 'lucide-react-native';
 
-type TripStatus = 'Scheduled' | 'Active';
+import { useTrip } from '../context/TripContext';
+import { TRIPS, Trip } from '../data/trips';
 
 type TripFilter = 'all' | 'scheduled' | 'active';
-
-type Trip = {
-  id: string;
-  title: string;
-  pickup: string;
-  destination: string;
-  departure: string;
-  vehicle: string;
-  status: TripStatus;
-};
 
 type Props = {
   navigation: any;
@@ -72,38 +63,7 @@ const COLORS = {
   red: '#EF4444',
 };
 
-// Temporary assigned trip data
-const TRIPS: Trip[] = [
-  {
-    id: 'TRIP-2026-001',
-    title: 'Colombo to Kandy',
-    pickup: 'Colombo Warehouse',
-    destination: 'Kandy Distribution Centre',
-    departure: '09:00 AM',
-    vehicle: 'WP NC-4582',
-    status: 'Scheduled',
-  },
-  {
-    id: 'TRIP-2026-002',
-    title: 'Kandy to Kurunegala',
-    pickup: 'Kandy Distribution Centre',
-    destination: 'Kurunegala Warehouse',
-    departure: '01:30 PM',
-    vehicle: 'WP NC-4582',
-    status: 'Scheduled',
-  },
-  {
-    id: 'TRIP-2026-003',
-    title: 'Kurunegala to Colombo',
-    pickup: 'Kurunegala Warehouse',
-    destination: 'Colombo Warehouse',
-    departure: '04:00 PM',
-    vehicle: 'WP NC-4582',
-    status: 'Scheduled',
-  },
-];
-
-// Display alerts on web and mobile
+// Display messages on web and mobile
 function showMessage(title: string, message: string) {
   if (Platform.OS === 'web') {
     globalThis.alert(`${title}\n\n${message}`);
@@ -148,7 +108,7 @@ function RouteTimeline() {
   );
 }
 
-// Reusable card for each assigned trip
+// Reusable trip card
 function TripCard({
   trip,
   highlighted,
@@ -250,11 +210,12 @@ function TripCard({
         </View>
       </View>
 
-      {/* Highlight the next scheduled trip */}
-      {highlighted && (
+      {(highlighted || isActive) && (
         <View style={styles.detailsButton}>
           <Text style={styles.detailsButtonText}>
-            View trip details
+            {isActive
+              ? 'View active trip'
+              : 'View trip details'}
           </Text>
 
           <ArrowRight
@@ -274,6 +235,8 @@ export default function AssignedTripsScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
 
+  const { activeTrip, completedTrips } = useTrip();
+
   const [search, setSearch] = useState('');
 
   const [selectedFilter, setSelectedFilter] =
@@ -281,7 +244,26 @@ export default function AssignedTripsScreen({
       route?.params?.filter ?? 'all'
     );
 
-  const unreadAlerts = 2;
+  const recordedAlerts =
+    activeTrip?.alerts.length ?? 0;
+
+  // Synchronize assigned trips with shared trip state
+  const assignedTrips = useMemo<Trip[]>(() => {
+
+    return TRIPS.filter(
+      (trip) =>
+        !completedTrips.some(
+          (completed) => completed.tripId === trip.id
+        )
+    ).map((trip) => ({
+      ...trip,
+      status:
+        activeTrip?.tripId === trip.id
+          ? 'Active'
+          : 'Scheduled',
+    }));
+
+  }, [activeTrip?.tripId, completedTrips]);
 
   // Apply the filter selected from the home dashboard
   useEffect(() => {
@@ -290,15 +272,15 @@ export default function AssignedTripsScreen({
     );
   }, [route?.params?.filter]);
 
-  const scheduledCount = TRIPS.filter(
+  const scheduledCount = assignedTrips.filter(
     (trip) => trip.status === 'Scheduled'
   ).length;
 
-  const activeCount = TRIPS.filter(
+  const activeCount = assignedTrips.filter(
     (trip) => trip.status === 'Active'
   ).length;
 
-  const nextTripId = TRIPS.find(
+  const nextTripId = assignedTrips.find(
     (trip) => trip.status === 'Scheduled'
   )?.id;
 
@@ -318,7 +300,7 @@ export default function AssignedTripsScreen({
     {
       key: 'all',
       label: 'All trips',
-      count: TRIPS.length,
+      count: assignedTrips.length,
     },
     {
       key: 'scheduled',
@@ -336,7 +318,7 @@ export default function AssignedTripsScreen({
   const filteredTrips = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return TRIPS.filter((trip) => {
+    return assignedTrips.filter((trip) => {
       const matchesFilter =
         selectedFilter === 'all' ||
         trip.status.toLowerCase() === selectedFilter;
@@ -355,9 +337,9 @@ export default function AssignedTripsScreen({
 
       return matchesFilter && matchesSearch;
     });
-  }, [search, selectedFilter]);
+  }, [assignedTrips, search, selectedFilter]);
 
-  // Check whether the requested screen is registered
+  // Check whether a screen is registered
   const navigateTo = (
     screenName: string,
     params?: object
@@ -436,7 +418,7 @@ export default function AssignedTripsScreen({
       ? 'Active trips'
       : selectedFilter === 'scheduled'
       ? 'Scheduled trips'
-      : 'Upcoming trips';
+      : 'Assigned trips';
 
   return (
     <View style={styles.root}>
@@ -478,10 +460,12 @@ export default function AssignedTripsScreen({
               </Text>
 
               <Text style={styles.headerSubtitle}>
-                {scheduledCount} upcoming{' '}
-                {scheduledCount === 1
-                  ? 'journey'
-                  : 'journeys'}
+                {scheduledCount} upcoming
+                {activeCount > 0
+                  ? ` · ${activeCount} active`
+                  : scheduledCount === 1
+                  ? ' journey'
+                  : ' journeys'}
               </Text>
             </View>
 
@@ -536,7 +520,6 @@ export default function AssignedTripsScreen({
             )}
           </View>
 
-          {/* Trip status filters */}
           <View style={styles.filtersRow}>
             {filters.map((filter) => {
               const isSelected =
@@ -629,6 +612,8 @@ export default function AssignedTripsScreen({
                   ? 'No matching trips'
                   : selectedFilter === 'active'
                   ? 'No active trips'
+                  : selectedFilter === 'scheduled'
+                  ? 'No scheduled trips'
                   : 'No assigned trips'}
               </Text>
 
@@ -637,6 +622,8 @@ export default function AssignedTripsScreen({
                   ? 'Try searching with a different trip ID or location.'
                   : selectedFilter === 'active'
                   ? 'Your ongoing journeys will appear here.'
+                  : selectedFilter === 'scheduled'
+                  ? 'You have no upcoming scheduled journeys.'
                   : 'New trips assigned by your administrator will appear here.'}
               </Text>
 
@@ -654,7 +641,6 @@ export default function AssignedTripsScreen({
           )}
         </ScrollView>
 
-        {/* Fixed bottom navigation */}
         <View
           style={[
             styles.bottomNavigation,
@@ -698,7 +684,7 @@ export default function AssignedTripsScreen({
                   />
 
                   {tab.label === 'Alerts' &&
-                    unreadAlerts > 0 && (
+                    recordedAlerts > 0 && (
                       <View style={styles.tabAlertDot} />
                     )}
                 </View>
@@ -1092,7 +1078,6 @@ const styles = StyleSheet.create({
   activeTabLabel: {
     color: COLORS.blue,
     fontWeight: '700',
-    includeFontPadding: false,
   },
 
   tabAlertDot: {
