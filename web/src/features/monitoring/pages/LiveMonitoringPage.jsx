@@ -1,6 +1,6 @@
 import { Box, Button, Paper, Typography } from '@mui/material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import useApi from '../useApi';
+import useLiveVehicles from '../useLiveVehicles';
 import Loading from '../components/Loading';
 import MapView from '../components/MapView';
 import VehicleList from '../components/VehicleList';
@@ -11,9 +11,8 @@ import { clock, movementOf } from '../format';
 export default function LiveMonitoringPage({ fullScreen = false }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { data, error } = useApi('/monitoringVehicles');
+  const { vehicles: data, error, simulated } = useLiveVehicles();
   if (!data) return <Loading error={error} />;
-
   const v = data.find((x) => x.id === params.get('vehicle')) ?? data[0];
   const base = '/officer/live-monitoring';
   const online = data.filter((x) => x.gps === 'Online').length;
@@ -22,7 +21,7 @@ export default function LiveMonitoringPage({ fullScreen = false }) {
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 2 }}>
         <Typography variant="body2" color="text.secondary">
-          Sample data · {data.length} vehicles · {online} with GPS · {data.length - online} last known
+        {simulated ? 'Simulated live feed' : 'Live feed'} · {data.length} vehicles · {online} with GPS · {data.length - online} last known
         </Typography>
         <Button variant="contained" onClick={() => navigate(`${fullScreen ? base : `${base}/fleet`}?vehicle=${v.id}`)}>
           {fullScreen ? '← Back to Overview' : 'Full-screen view'}

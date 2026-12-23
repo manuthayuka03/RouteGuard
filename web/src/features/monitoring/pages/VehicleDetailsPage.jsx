@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../../../components/PageHeader';
 import DataTable from '../../../components/DataTable';
 import StatusBadge from '../../../components/StatusBadge';
-import useApi from '../useApi';
+import useLiveVehicles from '../useLiveVehicles';
 import Loading from '../components/Loading';
 import MapView from '../components/MapView';
 import Facts from '../components/Facts';
@@ -19,8 +19,8 @@ const Card = ({ title, children }) => (
 export default function VehicleDetailsPage() {
   const { vehicleId } = useParams();
   const navigate = useNavigate();
-  const { data, error } = useApi('/monitoringVehicles');
-  if (!data) return <Loading error={error} />;
+  const { vehicles: data, error } = useLiveVehicles();
+    if (!data) return <Loading error={error} />;
 
   const v = data.find((x) => x.id === vehicleId);
   const back = () => navigate(`/officer/live-monitoring?vehicle=${vehicleId}`);
