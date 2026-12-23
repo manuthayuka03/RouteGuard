@@ -111,6 +111,12 @@ A trip is created from an authorization.
 | severity | Critical / High / Medium / Low |
 | createdAt | 2026-10-21T10:42:00 |
 | status | Open / Resolved |
+| deviationDistanceM | 100 (or null) |
+| maxAllowedDistanceM | 50 (or null) |
+| reviewStatus | Under Review / Resolved / Requires Further Investigation (or null) |
+| officerNotes | text (or null) |
+| resolutionSummary | text (or null) |
+| reviewedAt | 2026-10-21T11:05:00 (or null) |
 
 ## Incidents (Member 4)
 
@@ -124,6 +130,9 @@ A trip is created from an authorization.
 | assignedOfficer | D. Jayasinghe |
 | status | Open / Reviewing / Resolved |
 | updatedAt | 2026-10-21T10:44:00 |
+| findings | text (or null) |
+| actionsTaken | text (or null) |
+| resolvedAt | 2026-10-21T11:20:00 (or null) |
 
 ## Vehicle positions, live (Member 3)
 
@@ -135,3 +144,23 @@ A trip is created from an authorization.
 | lng | 80.6337 |
 | speedKmh | 72 |
 | recordedAt | 2026-10-29T10:45:00 |
+
+## Trip reports, temporary (Member 4)
+
+SAMPLE DATA. Used by Trip History & Reports until the real `trips` collection exists. Same fields as Trips, plus the extra ones below.
+
+| Field | Example |
+|---|---|
+| id | TRP-1026 |
+| vehicleId | VEH-001 |
+| driverName | Nimal Perera |
+| routeName | Colombo → Kandy |
+| origin | Colombo |
+| destination | Kandy |
+| tripDate | 2026-10-20 |
+| startTime | 2026-10-20T08:30:00 |
+| expectedArrival | 2026-10-20T11:25:00 |
+| actualArrival | 2026-10-20T11:25:00 (or null) |
+| distanceKm | 115 |
+| status | In Progress / Completed / Delayed |
+| compliance | Compliant / Deviation |
