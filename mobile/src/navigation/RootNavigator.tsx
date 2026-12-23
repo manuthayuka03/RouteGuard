@@ -1,11 +1,16 @@
-
 import React from 'react';
+
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import WelcomeScreen from '../screens/WelcomeScreen';
 import LoginScreen from '../screens/LoginScreen';
+import HomeScreen from '../screens/HomeScreen';
 import AssignedTripsScreen from '../screens/AssignedTripsScreen';
 import TripDetailsScreen from '../screens/TripDetailsScreen';
+import LiveTripScreen from '../screens/LiveTripScreen';
+import EmergencyReportScreen from '../screens/EmergencyReportScreen';
+import TripAlertsScreen from '../screens/TripAlertsScreen';
+import TripCompletionScreen from '../screens/TripCompletionScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -15,6 +20,7 @@ export default function RootNavigator() {
       initialRouteName="Welcome"
       screenOptions={{
         headerShown: false,
+        animation: 'slide_from_right',
       }}
     >
       <Stack.Screen
@@ -28,6 +34,11 @@ export default function RootNavigator() {
       />
 
       <Stack.Screen
+        name="Home"
+        component={HomeScreen}
+      />
+
+      <Stack.Screen
         name="AssignedTrips"
         component={AssignedTripsScreen}
       />
@@ -35,6 +46,36 @@ export default function RootNavigator() {
       <Stack.Screen
         name="TripDetails"
         component={TripDetailsScreen}
+      />
+
+      {/* Disable back gestures during an active trip */}
+      <Stack.Screen
+        name="LiveTrip"
+        component={LiveTripScreen}
+        options={{
+          gestureEnabled: false,
+          headerBackVisible: false,
+        }}
+      />
+
+      <Stack.Screen
+        name="EmergencyReport"
+        component={EmergencyReportScreen}
+      />
+
+      <Stack.Screen
+        name="TripAlerts"
+        component={TripAlertsScreen}
+      />
+
+      {/* Disable back gestures after trip completion */}
+      <Stack.Screen
+        name="TripCompletion"
+        component={TripCompletionScreen}
+        options={{
+          gestureEnabled: false,
+          headerBackVisible: false,
+        }}
       />
     </Stack.Navigator>
   );

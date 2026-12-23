@@ -1,294 +1,846 @@
-
 import React from 'react';
+
 import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
+  Pressable,
   StatusBar,
+  Alert,
+  Platform,
 } from 'react-native';
 
-import colors from '../theme/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+
+import Svg, { Circle, Path } from 'react-native-svg';
+
+import {
+  ArrowLeft,
+  Truck,
+  Clock,
+  UserRound,
+  ShieldCheck,
+  Navigation,
+  ArrowRight,
+  ClipboardList,
+} from 'lucide-react-native';
+
+type Trip = {
+  id: string;
+  title: string;
+  pickup: string;
+  destination: string;
+  departure: string;
+  vehicle: string;
+  status: string;
+  driverName?: string;
+};
 
 type Props = {
   navigation: any;
+  route: {
+    params?: {
+      tripId?: string;
+      trip?: Trip;
+    };
+  };
 };
 
-export default function TripDetailsScreen({ navigation }: Props) {
+const COLORS = {
+  navy: '#132A49',
+  blue: '#2463EB',
+  blueLight: '#2870F5',
+  blueDark: '#235CE7',
+  white: '#FFFFFF',
+  background: '#F6F8FC',
+  surface: '#F1F5F9',
+  border: '#E2E8F0',
+  muted: '#64748B',
+  lightText: '#B8C9DE',
+  blueSoft: '#E8EFFF',
+  orange: '#FCD34D',
+  green: '#4ADE80',
+};
+
+// Display alerts on web and mobile
+function showMessage(title: string, message: string) {
+  if (Platform.OS === 'web') {
+    globalThis.alert(`${title}\n\n${message}`);
+  } else {
+    Alert.alert(title, message);
+  }
+}
+
+// Display pickup and destination markers
+function RouteTimeline() {
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+    <Svg width={26} height={96} viewBox="0 0 26 96">
+      <Circle
+        cx={13}
+        cy={12}
+        r={6}
+        fill={COLORS.blue}
+      />
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
-        <Text style={styles.logo}>ROUTEGUARD</Text>
+      <Path
+        d="M13 23 V62"
+        stroke="#94A3B8"
+        strokeWidth={1.8}
+        strokeDasharray="4 4"
+        strokeLinecap="round"
+      />
 
-        <Text style={styles.heading}>Trip details</Text>
+      <Path
+        d="M13 65 C1 65 3 79 13 91 C23 79 25 65 13 65Z"
+        fill={COLORS.navy}
+      />
 
-        <Text style={styles.subtitle}>
-          Review assignment before starting
-        </Text>
+      <Circle
+        cx={13}
+        cy={73}
+        r={3}
+        fill={COLORS.white}
+      />
+    </Svg>
+  );
+}
 
-        {/* Assignment Status */}
-        <View style={styles.statusBadge}>
-          <Text style={styles.statusText}>ASSIGNED</Text>
+// Reusable component for trip information
+function InformationRow({
+  icon: Icon,
+  label,
+  value,
+  last = false,
+}: {
+  icon: React.ComponentType<{
+    size?: number;
+    color?: string;
+    strokeWidth?: number;
+  }>;
+  label: string;
+  value: string;
+  last?: boolean;
+}) {
+  return (
+    <View
+      style={[
+        styles.informationRow,
+        !last && styles.informationDivider,
+      ]}
+    >
+      <View style={styles.informationIcon}>
+        <Icon
+          size={20}
+          color={COLORS.muted}
+          strokeWidth={1.8}
+        />
+      </View>
+
+      <Text style={styles.informationLabel}>
+        {label}
+      </Text>
+
+      <Text style={styles.informationValue}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+export default function TripDetailsScreen({
+  navigation,
+  route,
+}: Props) {
+  const insets = useSafeAreaInsets();
+
+  const trip = route?.params?.trip;
+
+  const goBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('Home');
+    }
+  };
+
+  // Start trip monitoring in development mode
+  const handleStartTrip = () => {
+    if (!trip) {
+      return;
+    }
+
+    if (!__DEV__) {
+      showMessage(
+        'Trip monitoring unavailable',
+        'GPS tracking and backend authorization are not connected yet.'
+      );
+      return;
+    }
+
+    navigation.navigate('LiveTrip', {
+      tripId: trip.id,
+      trip: trip,
+    });
+  };
+
+  const complianceRules = [
+    'Follow the assigned route',
+    'Keep GPS enabled during the trip',
+    'Avoid unauthorized stops',
+  ];
+
+  // Handle missing trip information
+  if (!trip) {
+    return (
+      <View style={styles.root}>
+        <StatusBar barStyle="dark-content" />
+
+        <View style={styles.appContainer}>
+          <View
+            style={[
+              styles.header,
+              { paddingTop: insets.top + 16 },
+            ]}
+          >
+            <Pressable
+              onPress={goBack}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              style={styles.backButton}
+            >
+              <ArrowLeft
+                size={22}
+                color={COLORS.navy}
+              />
+            </Pressable>
+
+            <Text style={styles.headerTitle}>
+              Trip Details
+            </Text>
+          </View>
+
+          <View style={styles.emptyState}>
+            <View style={styles.emptyIcon}>
+              <ClipboardList
+                size={34}
+                color={COLORS.muted}
+                strokeWidth={1.5}
+              />
+            </View>
+
+            <Text style={styles.emptyTitle}>
+              Trip not available
+            </Text>
+
+            <Text style={styles.emptyDescription}>
+              Please return to My Trips and select
+              an assigned journey.
+            </Text>
+
+            <Pressable
+              onPress={goBack}
+              style={styles.emptyBackButton}
+            >
+              <Text style={styles.emptyBackText}>
+                Go back
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  const isActive =
+    trip.status.toLowerCase() === 'active';
+
+  const isScheduled =
+    trip.status.toLowerCase() === 'scheduled';
+
+  const canStart = isScheduled || isActive;
+
+  return (
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" />
+
+      <View style={styles.appContainer}>
+        <View
+          style={[
+            styles.header,
+            {
+              paddingTop: insets.top + 16,
+            },
+          ]}
+        >
+          <Pressable
+            onPress={goBack}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            style={({ pressed }) => [
+              styles.backButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <ArrowLeft
+              size={22}
+              color={COLORS.navy}
+              strokeWidth={2}
+            />
+          </Pressable>
+
+          <Text style={styles.headerTitle}>
+            Trip Details
+          </Text>
         </View>
 
-        {/* Trip Information Card */}
-        <View style={styles.tripCard}>
-          <Text style={styles.tripId}>TRIP-0248</Text>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          overScrollMode="never"
+        >
+          <View style={styles.summaryCard}>
+            <View style={styles.summaryTop}>
+              <Text style={styles.tripId}>
+                {trip.id}
+              </Text>
 
-          <Text style={styles.tripTime}>
-            Today • 10:30 AM
+              <View style={styles.statusContainer}>
+                <View
+                  style={[
+                    styles.statusDot,
+                    {
+                      backgroundColor: isActive
+                        ? COLORS.green
+                        : isScheduled
+                        ? COLORS.orange
+                        : COLORS.lightText,
+                    },
+                  ]}
+                />
+
+                <Text
+                  style={[
+                    styles.statusText,
+                    {
+                      color: isActive
+                        ? COLORS.green
+                        : isScheduled
+                        ? COLORS.orange
+                        : COLORS.lightText,
+                    },
+                  ]}
+                >
+                  {trip.status}
+                </Text>
+              </View>
+            </View>
+
+            <Text style={styles.tripTitle}>
+              {trip.title}
+            </Text>
+
+            <View style={styles.summaryVehicle}>
+              <Truck
+                size={18}
+                color={COLORS.lightText}
+                strokeWidth={1.8}
+              />
+
+              <Text style={styles.summaryVehicleText}>
+                {trip.vehicle}
+              </Text>
+            </View>
+          </View>
+
+          <Text style={styles.sectionTitle}>
+            Assigned route
           </Text>
 
-          <Text style={styles.distance}>
-            Estimated distance: 18 km
+          <View style={styles.routeCard}>
+            <RouteTimeline />
+
+            <View style={styles.routeLocations}>
+              <View style={styles.locationBlock}>
+                <Text style={styles.locationLabel}>
+                  Pickup location
+                </Text>
+
+                <Text style={styles.locationName}>
+                  {trip.pickup}
+                </Text>
+              </View>
+
+              <View style={styles.locationBlock}>
+                <Text style={styles.locationLabel}>
+                  Destination
+                </Text>
+
+                <Text style={styles.locationName}>
+                  {trip.destination}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <Text style={styles.sectionTitle}>
+            Trip information
+          </Text>
+
+          <View style={styles.informationCard}>
+            <InformationRow
+              icon={Clock}
+              label="Scheduled departure"
+              value={trip.departure}
+            />
+
+            <InformationRow
+              icon={Truck}
+              label="Assigned vehicle"
+              value={trip.vehicle}
+            />
+
+            <InformationRow
+              icon={UserRound}
+              label="Assigned driver"
+              value={trip.driverName ?? 'Kamal Perera'}
+              last
+            />
+          </View>
+
+          <Text style={styles.sectionTitle}>
+            Route compliance
+          </Text>
+
+          <View style={styles.complianceCard}>
+            {complianceRules.map((rule, index) => (
+              <View
+                key={rule}
+                style={[
+                  styles.complianceRow,
+                  index < complianceRules.length - 1 &&
+                    styles.complianceDivider,
+                ]}
+              >
+                <View style={styles.complianceIcon}>
+                  <ShieldCheck
+                    size={20}
+                    color={COLORS.blue}
+                    strokeWidth={1.8}
+                  />
+                </View>
+
+                <Text style={styles.complianceText}>
+                  {rule}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+
+        {/* Start or resume the selected trip */}
+        <View
+          style={[
+            styles.footer,
+            {
+              paddingBottom:
+                Math.max(insets.bottom, 16) + 4,
+            },
+          ]}
+        >
+          <Pressable
+            onPress={handleStartTrip}
+            disabled={!canStart}
+            accessibilityRole="button"
+            accessibilityState={{
+              disabled: !canStart,
+            }}
+            style={({ pressed }) => [
+              styles.startButton,
+              pressed && styles.pressed,
+              !canStart && styles.disabledButton,
+            ]}
+          >
+            <LinearGradient
+              colors={[
+                COLORS.blueLight,
+                COLORS.blueDark,
+              ]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.startButtonGradient}
+            >
+              <Navigation
+                size={20}
+                color={COLORS.white}
+                strokeWidth={2}
+              />
+
+              <Text style={styles.startButtonText}>
+                {isActive
+                  ? 'Resume Trip'
+                  : isScheduled
+                  ? 'Start Trip'
+                  : 'Trip Unavailable'}
+              </Text>
+
+              <ArrowRight
+                size={20}
+                color={COLORS.white}
+                strokeWidth={2}
+              />
+            </LinearGradient>
+          </Pressable>
+
+          <Text style={styles.footerText}>
+            {isActive
+              ? 'Continue your assigned journey'
+              : isScheduled
+              ? 'Start your journey when ready'
+              : 'This trip cannot be started'}
           </Text>
         </View>
-
-        {/* Start Location */}
-        <View style={styles.locationCard}>
-          <Text style={styles.locationLabel}>
-            START LOCATION
-          </Text>
-
-          <Text style={styles.locationName}>
-            Depot 01
-          </Text>
-        </View>
-
-        {/* Destination */}
-        <View style={styles.locationCard}>
-          <Text style={styles.locationLabel}>
-            DESTINATION
-          </Text>
-
-          <Text style={styles.locationName}>
-            North District
-          </Text>
-        </View>
-
-        {/* Start Trip Button */}
-        <TouchableOpacity
-          style={styles.startButton}
-          activeOpacity={0.85}
-          onPress={() => navigation.navigate('ActiveNavigation')}
-        >
-          <Text style={styles.startButtonText}>
-            Start trip
-          </Text>
-        </TouchableOpacity>
-
-        {/* Navigation Information */}
-        <Text style={styles.navigationNote}>
-          Google Maps navigation after start
-        </Text>
-
-      </ScrollView>
-
-      {/* Bottom Navigation */}
-      <View style={styles.bottomNav}>
-
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => navigation.navigate('AssignedTrips')}
-        >
-          <Text style={[styles.navIcon, styles.activeNav]}>⌂</Text>
-          <Text style={[styles.navText, styles.activeNav]}>
-            Trips
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => navigation.navigate('TripHistory')}
-        >
-          <Text style={styles.navIcon}>◉</Text>
-          <Text style={styles.navText}>History</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => navigation.navigate('OfficerUpdates')}
-        >
-          <Text style={styles.navIcon}>♧</Text>
-          <Text style={styles.navText}>Alerts</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => navigation.navigate('DriverProfile')}
-        >
-          <Text style={styles.navIcon}>●</Text>
-          <Text style={styles.navText}>Profile</Text>
-        </TouchableOpacity>
-
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: '#F0F6F9',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
   },
 
-  scroll: {
+  appContainer: {
     flex: 1,
+    width: '100%',
+    maxWidth: 480,
+    backgroundColor: COLORS.background,
   },
 
-  content: {
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 25,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+    gap: 13,
   },
 
-  logo: {
-    color: colors.teal,
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-    marginBottom: 8,
-  },
-
-  heading: {
-    color: colors.navy,
-    fontSize: 25,
-    fontWeight: '800',
-  },
-
-  subtitle: {
-    color: colors.navy,
-    fontSize: 13,
-    fontWeight: '600',
-    marginTop: 3,
-  },
-
-  statusBadge: {
-    backgroundColor: '#DDF5F1',
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-    borderRadius: 20,
-    alignSelf: 'flex-start',
-    marginTop: 16,
-  },
-
-  statusText: {
-    color: colors.teal,
-    fontSize: 10,
-    fontWeight: '800',
-  },
-
-  tripCard: {
-    backgroundColor: colors.white,
-    borderRadius: 15,
-    padding: 15,
-    height: 91,
+  backButton: {
+    width: 42,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 13,
-    marginBottom: 18,
+  },
+
+  headerTitle: {
+    flex: 1,
+    fontSize: 23,
+    fontWeight: '800',
+    color: COLORS.navy,
+    letterSpacing: -0.5,
+    includeFontPadding: false,
+  },
+
+  scrollView: {
+    flex: 1,
+  },
+
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 24,
+  },
+
+  summaryCard: {
+    backgroundColor: COLORS.navy,
+    borderRadius: 16,
+    padding: 19,
+  },
+
+  summaryTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
   },
 
   tripId: {
-    color: colors.navy,
-    fontSize: 16,
+    color: COLORS.lightText,
+    fontSize: 11,
+    fontWeight: '500',
+    letterSpacing: 0.5,
+    includeFontPadding: false,
+  },
+
+  statusContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+
+  statusText: {
+    fontSize: 11,
+    fontWeight: '600',
+    includeFontPadding: false,
+  },
+
+  tripTitle: {
+    color: COLORS.white,
+    fontSize: 25,
     fontWeight: '800',
-    marginBottom: 6,
+    letterSpacing: -0.5,
+    marginTop: 15,
+    includeFontPadding: false,
   },
 
-  tripTime: {
-    color: '#71849B',
-    fontSize: 11,
-    marginBottom: 8,
+  summaryVehicle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 14,
+    gap: 8,
   },
 
-  distance: {
-    color: '#35475D',
-    fontSize: 11,
+  summaryVehicleText: {
+    color: COLORS.white,
+    fontSize: 13,
+    fontWeight: '500',
+    includeFontPadding: false,
   },
 
-  locationCard: {
-    backgroundColor: colors.white,
-    borderRadius: 14,
-    padding: 15,
-    height: 54,
-    justifyContent: 'center',
+  sectionTitle: {
+    color: COLORS.navy,
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    marginTop: 24,
     marginBottom: 12,
+    includeFontPadding: false,
+  },
+
+  routeCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 14,
+    padding: 16,
+    gap: 14,
+  },
+
+  routeLocations: {
+    flex: 1,
+    minHeight: 96,
+    justifyContent: 'space-between',
+    paddingVertical: 2,
+    gap: 14,
+  },
+
+  locationBlock: {
+    gap: 6,
   },
 
   locationLabel: {
-    color: '#71849B',
-    fontSize: 9,
-    fontWeight: '600',
-    marginBottom: 6,
+    color: COLORS.muted,
+    fontSize: 11,
+    includeFontPadding: false,
   },
 
   locationName: {
-    color: colors.navy,
+    color: COLORS.navy,
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 20,
+    includeFontPadding: false,
+  },
+
+  informationCard: {
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+  },
+
+  informationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 60,
+    paddingVertical: 12,
+    gap: 9,
+  },
+
+  informationDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+
+  informationIcon: {
+    width: 29,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  informationLabel: {
+    flex: 1,
+    color: COLORS.muted,
+    fontSize: 12,
+    lineHeight: 17,
+    includeFontPadding: false,
+  },
+
+  informationValue: {
+    flexShrink: 1,
+    maxWidth: '45%',
+    color: COLORS.navy,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
+    textAlign: 'right',
+    lineHeight: 18,
+    includeFontPadding: false,
+  },
+
+  complianceCard: {
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+  },
+
+  complianceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 57,
+    paddingVertical: 10,
+    gap: 11,
+  },
+
+  complianceDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+
+  complianceIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: COLORS.blueSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  complianceText: {
+    flex: 1,
+    color: COLORS.navy,
+    fontSize: 13,
+    fontWeight: '500',
+    lineHeight: 19,
+    includeFontPadding: false,
+  },
+
+  footer: {
+    backgroundColor: COLORS.white,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    paddingHorizontal: 20,
+    paddingTop: 15,
   },
 
   startButton: {
-    backgroundColor: colors.teal,
     borderRadius: 12,
-    height: 39,
+    overflow: 'hidden',
+  },
+
+  startButtonGradient: {
+    height: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    marginTop: 16,
+    gap: 11,
   },
 
   startButtonText: {
-    color: colors.white,
-    fontSize: 12,
-    fontWeight: '800',
+    color: COLORS.white,
+    fontSize: 15,
+    fontWeight: '700',
+    includeFontPadding: false,
   },
 
-  navigationNote: {
-    color: '#71849B',
-    fontSize: 10,
-    marginTop: 12,
-    marginLeft: 6,
+  footerText: {
+    color: COLORS.muted,
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 11,
+    includeFontPadding: false,
   },
 
-  bottomNav: {
-    height: 58,
-    backgroundColor: colors.white,
-    borderTopWidth: 1,
-    borderTopColor: '#DFE8ED',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-  },
-
-  navItem: {
+  emptyState: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 30,
   },
 
-  navIcon: {
-    fontSize: 17,
-    color: '#74869B',
-    marginBottom: 2,
+  emptyIcon: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
   },
 
-  navText: {
-    fontSize: 9,
-    color: '#74869B',
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.navy,
+    textAlign: 'center',
   },
 
-  activeNav: {
-    color: colors.teal,
-    fontWeight: '800',
+  emptyDescription: {
+    color: COLORS.muted,
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: 'center',
+    marginTop: 10,
   },
 
+  emptyBackButton: {
+    backgroundColor: COLORS.blueSoft,
+    borderRadius: 10,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    marginTop: 20,
+  },
+
+  emptyBackText: {
+    color: COLORS.blue,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
+  pressed: {
+    opacity: 0.8,
+  },
+
+  disabledButton: {
+    opacity: 0.45,
+  },
 });
