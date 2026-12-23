@@ -1,133 +1,408 @@
-
 import React from 'react';
 import {
   View,
   Text,
+  Image,
+  Pressable,
   StyleSheet,
-  ImageBackground,
-  TouchableOpacity,
-  ScrollView,
+  StatusBar,
+  useWindowDimensions,
 } from 'react-native';
-import colors from '../theme/colors';
+
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  ShieldCheck,
+  Route,
+  ChartNoAxesColumnIncreasing,
+  ArrowRight,
+} from 'lucide-react-native';
 
 type Props = {
   navigation: any;
 };
 
+const COLORS = {
+  navy: '#061B38',
+  white: '#FFFFFF',
+  blue: '#4275FF',
+  muted: '#B8C9DE',
+  iconBackground: '#0C315F',
+};
+
 export default function WelcomeScreen({ navigation }: Props) {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
+  // Adjust the layout according to the screen size
+  const screenWidth = Math.min(width, 480);
+
+  const scale = Math.min(
+    screenWidth / 390,
+    (height - insets.bottom) / 844
+  );
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.logo}>ROUTE<Text style={styles.logoAccent}>GUARD</Text></Text>
-        <Text style={styles.tagline}>SMART LOGISTICS • SAFER JOURNEYS</Text>
-      </View>
+    <View style={styles.root}>
+      <StatusBar barStyle="light-content" />
 
-      <View style={styles.hero}>
-        <ImageBackground
-          source={{ uri: '/driver-hero.png' }}
-          style={styles.heroImage}
-          imageStyle={styles.imageStyle}
+      <View style={styles.screen}>
+
+        <Image
+          source={require('../../assets/welcome-background.png')}
+          resizeMode="stretch"
+          style={styles.backgroundImage}
+          accessible={false}
         />
-      </View>
 
-      <View style={styles.content}>
-        <Text style={styles.heading}>Every Journey,</Text>
-        <Text style={styles.headingAccent}>Under Control.</Text>
-
-        <Text style={styles.description}>
-          Your journey starts here. Manage assigned trips, stay connected
-          with control officers, and travel safely with RouteGuard.
-        </Text>
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => navigation.navigate('Login')}
+        <View
+          style={[
+            styles.content,
+            {
+              paddingBottom: insets.bottom + 42 * scale,
+            },
+          ]}
         >
-          <Text style={styles.buttonText}>Get Started</Text>
-        </TouchableOpacity>
+          <View
+            style={{
+              paddingHorizontal: screenWidth * 0.09,
+            }}
+          >
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[
+                styles.heading,
+                {
+                  fontSize: 42 * scale,
+                  lineHeight: 46 * scale,
+                },
+              ]}
+            >
+              Every Journey.
+            </Text>
 
-        <Text style={styles.footer}>POWERING SAFER LOGISTICS</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[
+                styles.headingAccent,
+                {
+                  fontSize: 42 * scale,
+                  lineHeight: 47 * scale,
+                },
+              ]}
+            >
+              Under Control.
+            </Text>
+
+            <Text
+              style={[
+                styles.description,
+                {
+                  fontSize: 16 * scale,
+                  lineHeight: 22 * scale,
+                  marginTop: 12 * scale,
+                },
+              ]}
+            >
+              Plan, track and manage your trips
+              {'\n'}with RouteGuard.
+            </Text>
+          </View>
+
+          {/* App features */}
+          <View
+            style={[
+              styles.features,
+              {
+                marginHorizontal: screenWidth * 0.06,
+                marginTop: 24 * scale,
+              },
+            ]}
+          >
+            <Feature
+              icon={ShieldCheck}
+              title="Drive Safe"
+              scale={scale}
+              color="#DCEEFF"
+            />
+
+            <View
+              style={[
+                styles.separator,
+                { height: 62 * scale },
+              ]}
+            />
+
+            <Feature
+              icon={Route}
+              title="Track Trips"
+              scale={scale}
+              color="#289BFF"
+            />
+
+            <View
+              style={[
+                styles.separator,
+                { height: 62 * scale },
+              ]}
+            />
+
+            <Feature
+              icon={ChartNoAxesColumnIncreasing}
+              title="Stay On Time"
+              scale={scale}
+              color="#60B5FF"
+            />
+          </View>
+
+          <View
+            style={[
+              styles.pagination,
+              {
+                marginTop: 26 * scale,
+                marginBottom: 19 * scale,
+              },
+            ]}
+          >
+            <View style={styles.activeDot} />
+            <View style={styles.dot} />
+            <View style={styles.dot} />
+          </View>
+
+          {/* Navigate to the login screen */}
+          <View
+            style={{
+              paddingHorizontal: screenWidth * 0.065,
+            }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Get Started"
+              onPress={() => navigation.navigate('Login')}
+              style={({ pressed }) => [
+                styles.button,
+                pressed && styles.buttonPressed,
+              ]}
+            >
+              <LinearGradient
+                colors={['#2870F5', '#235CE7']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[
+                  styles.buttonGradient,
+                  {
+                    height: Math.max(48, 55 * scale),
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.buttonText,
+                    {
+                      fontSize: 19 * scale,
+                    },
+                  ]}
+                >
+                  Get Started
+                </Text>
+
+                <ArrowRight
+                  size={24 * scale}
+                  color="#FFFFFF"
+                  strokeWidth={2.2}
+                />
+              </LinearGradient>
+            </Pressable>
+          </View>
+        </View>
       </View>
-    </ScrollView>
+    </View>
+  );
+}
+
+type FeatureProps = {
+  icon: typeof ShieldCheck;
+  title: string;
+  scale: number;
+  color: string;
+};
+
+// Reusable component for displaying app features
+function Feature({
+  icon: Icon,
+  title,
+  scale,
+  color,
+}: FeatureProps) {
+  return (
+    <View style={styles.feature}>
+      <LinearGradient
+        colors={['#103A6C', '#09284F']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.featureIconBox,
+          {
+            width: 64 * scale,
+            height: 58 * scale,
+            borderRadius: 15 * scale,
+          },
+        ]}
+      >
+        <Icon
+          size={32 * scale}
+          color={color}
+          strokeWidth={2.2}
+        />
+      </LinearGradient>
+
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[
+          styles.featureTitle,
+          {
+            fontSize: 13 * scale,
+            marginTop: 9 * scale,
+          },
+        ]}
+      >
+        {title}
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    backgroundColor: colors.navy,
-    paddingHorizontal: 22,
-    paddingTop: 35,
-    paddingBottom: 25,
+  root: {
+    flex: 1,
+    backgroundColor: COLORS.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  header: {
-    marginBottom: 20,
-  },
-  logo: {
-    color: colors.white,
-    fontSize: 30,
-    fontWeight: '900',
-    letterSpacing: 1,
-  },
-  logoAccent: {
-    color: colors.teal,
-  },
-  tagline: {
-    color: '#A9B9CC',
-    fontSize: 10,
-    letterSpacing: 2,
-    marginTop: 5,
-  },
-  hero: {
-    height: 270,
-    width: '100%',
-    overflow: 'hidden',
-    borderRadius: 22,
-    marginBottom: 28,
-  },
-  heroImage: {
+
+  screen: {
     flex: 1,
     width: '100%',
+    maxWidth: 480,
+    backgroundColor: COLORS.navy,
+    overflow: 'hidden',
   },
-  imageStyle: {
-    borderRadius: 22,
+
+  backgroundImage: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
   },
+
   content: {
     flex: 1,
+    justifyContent: 'flex-end',
+    zIndex: 2,
   },
+
   heading: {
-    color: colors.white,
-    fontSize: 36,
-    fontWeight: '800',
+    color: COLORS.white,
+    fontWeight: '900',
+    letterSpacing: -1.4,
+    includeFontPadding: false,
   },
+
   headingAccent: {
-    color: colors.teal,
-    fontSize: 36,
-    fontWeight: '800',
+    color: COLORS.blue,
+    fontWeight: '900',
+    letterSpacing: -1.4,
+    includeFontPadding: false,
   },
+
   description: {
-    color: '#B7C4D3',
-    fontSize: 14,
-    lineHeight: 23,
-    marginTop: 15,
-    marginBottom: 25,
+    color: COLORS.muted,
+    fontWeight: '400',
+    includeFontPadding: false,
   },
-  button: {
-    backgroundColor: colors.teal,
-    paddingVertical: 17,
-    borderRadius: 13,
+
+  features: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  buttonText: {
-    color: colors.white,
-    fontSize: 17,
-    fontWeight: '800',
+
+  feature: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
-  footer: {
+
+  featureIconBox: {
+    backgroundColor: COLORS.iconBackground,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(65,145,255,0.15)',
+    overflow: 'hidden',
+  },
+
+  featureTitle: {
+    color: COLORS.white,
+    fontWeight: '500',
     textAlign: 'center',
-    color: '#71849A',
-    fontSize: 9,
-    letterSpacing: 2,
-    marginTop: 22,
+    includeFontPadding: false,
+  },
+
+  separator: {
+    width: 1,
+    backgroundColor: 'rgba(184,201,222,0.25)',
+  },
+
+  pagination: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+
+  activeDot: {
+    width: 15,
+    height: 9,
+    borderRadius: 10,
+    backgroundColor: '#2870F5',
+  },
+
+  dot: {
+    width: 9,
+    height: 9,
+    borderRadius: 10,
+    backgroundColor: '#536B87',
+  },
+
+  button: {
+    width: '100%',
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+
+  buttonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 18,
+  },
+
+  buttonPressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
+  },
+
+  buttonText: {
+    color: COLORS.white,
+    fontWeight: '700',
+    letterSpacing: 0.2,
+    includeFontPadding: false,
   },
 });
