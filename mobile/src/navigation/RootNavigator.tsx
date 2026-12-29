@@ -12,6 +12,7 @@ import LiveTripScreen from '../screens/LiveTripScreen';
 import EmergencyReportScreen from '../screens/EmergencyReportScreen';
 import TripAlertsScreen from '../screens/TripAlertsScreen';
 import TripCompletionScreen from '../screens/TripCompletionScreen';
+import TripHistoryScreen from '../screens/TripHistoryScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -76,6 +77,11 @@ export default function RootNavigator() {
             gestureEnabled: false,
             headerBackVisible: false,
           }}
+        />
+
+        <Stack.Screen
+          name="TripHistory"
+          component={TripHistoryScreen}
         />
       </Stack.Navigator>
     </TripProvider>
