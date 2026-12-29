@@ -1,6 +1,7 @@
 import React from 'react';
-
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import { TripProvider } from '../context/TripContext';
 
 import WelcomeScreen from '../screens/WelcomeScreen';
 import LoginScreen from '../screens/LoginScreen';
@@ -16,67 +17,67 @@ const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
   return (
-    <Stack.Navigator
-      initialRouteName="Welcome"
-      screenOptions={{
-        headerShown: false,
-        animation: 'slide_from_right',
-      }}
-    >
-      <Stack.Screen
-        name="Welcome"
-        component={WelcomeScreen}
-      />
-
-      <Stack.Screen
-        name="Login"
-        component={LoginScreen}
-      />
-
-      <Stack.Screen
-        name="Home"
-        component={HomeScreen}
-      />
-
-      <Stack.Screen
-        name="AssignedTrips"
-        component={AssignedTripsScreen}
-      />
-
-      <Stack.Screen
-        name="TripDetails"
-        component={TripDetailsScreen}
-      />
-
-      {/* Disable back gestures during an active trip */}
-      <Stack.Screen
-        name="LiveTrip"
-        component={LiveTripScreen}
-        options={{
-          gestureEnabled: false,
-          headerBackVisible: false,
+    <TripProvider>
+      <Stack.Navigator
+        initialRouteName="Welcome"
+        screenOptions={{
+          headerShown: false,
+          animation: 'slide_from_right',
         }}
-      />
+      >
+        <Stack.Screen
+          name="Welcome"
+          component={WelcomeScreen}
+        />
 
-      <Stack.Screen
-        name="EmergencyReport"
-        component={EmergencyReportScreen}
-      />
+        <Stack.Screen
+          name="Login"
+          component={LoginScreen}
+        />
 
-      <Stack.Screen
-        name="TripAlerts"
-        component={TripAlertsScreen}
-      />
+        <Stack.Screen
+          name="Home"
+          component={HomeScreen}
+        />
 
-      {/* Disable back gestures after trip completion */}
-      <Stack.Screen
-        name="TripCompletion"
-        component={TripCompletionScreen}
-        options={{
-          gestureEnabled: false,
-          headerBackVisible: false,
-        }}
-      />
-    </Stack.Navigator>
+        <Stack.Screen
+          name="AssignedTrips"
+          component={AssignedTripsScreen}
+        />
+
+        <Stack.Screen
+          name="TripDetails"
+          component={TripDetailsScreen}
+        />
+
+        <Stack.Screen
+          name="LiveTrip"
+          component={LiveTripScreen}
+          options={{
+            gestureEnabled: false,
+            headerBackVisible: false,
+          }}
+        />
+
+        <Stack.Screen
+          name="EmergencyReport"
+          component={EmergencyReportScreen}
+        />
+
+        <Stack.Screen
+          name="TripAlerts"
+          component={TripAlertsScreen}
+        />
+
+        <Stack.Screen
+          name="TripCompletion"
+          component={TripCompletionScreen}
+          options={{
+            gestureEnabled: false,
+            headerBackVisible: false,
+          }}
+        />
+      </Stack.Navigator>
+    </TripProvider>
   );
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   View,
@@ -33,6 +33,9 @@ import {
   Headphones,
 } from 'lucide-react-native';
 
+import { useTrip } from '../context/TripContext';
+import { TRIPS } from '../data/trips';
+
 type Props = {
   navigation: any;
 };
@@ -56,7 +59,7 @@ const COLORS = {
   red: '#EF4444',
 };
 
-// Temporary data until the backend is connected
+// Temporary driver information
 const DRIVER = {
   id: 'DRV-001',
   name: 'Kamal Perera',
@@ -64,23 +67,7 @@ const DRIVER = {
   status: 'On duty',
 };
 
-const TRIP_STATS = {
-  assigned: 3,
-  active: 0,
-  completed: 2,
-};
-
-const NEXT_TRIP = {
-  id: 'TRIP-2026-001',
-  title: 'Colombo to Kandy',
-  pickup: 'Colombo Warehouse',
-  destination: 'Kandy Distribution Centre',
-  departure: '09:00 AM',
-  vehicle: 'WP NC-4582',
-  status: 'Scheduled',
-};
-
-// Display alerts on web and mobile
+// Display messages on web and mobile
 function showMessage(title: string, message: string) {
   if (Platform.OS === 'web') {
     globalThis.alert(`${title}\n\n${message}`);
@@ -89,7 +76,17 @@ function showMessage(title: string, message: string) {
   }
 }
 
-// Display the pickup and destination markers
+// Format the elapsed journey time
+function formatElapsed(seconds: number) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+
+  return hours > 0
+    ? `${hours}h ${minutes}m`
+    : `${minutes} min`;
+}
+
+// Display pickup and destination markers
 function RouteTimeline() {
   return (
     <Svg width={25} height={82} viewBox="0 0 25 82">
@@ -127,20 +124,81 @@ export default function HomeScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
+  const {
+    activeTrip,
+    completedTrips,
+  } = useTrip();
+
   const screenWidth = Math.min(width, 480);
   const compact = screenWidth < 360;
   const horizontalPadding = compact ? 16 : 22;
 
-  const unreadAlerts = 2;
+  const [now, setNow] = useState(Date.now);
 
-  // Generate the current date and greeting
-  const today = new Date();
+  // Update the elapsed time while a trip is active
+  useEffect(() => {
+    setNow(Date.now());
 
-  const formattedDate = today.toLocaleDateString('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
+    if (!activeTrip) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
+    return () => clearInterval(interval);
+
+  }, [activeTrip?.startedAt]);
+
+  // Exclude completed trips from assigned journeys
+  const assignedTrips = TRIPS.filter(
+    (trip) =>
+      !completedTrips.some(
+        (completed) => completed.tripId === trip.id
+      )
+  );
+
+  // Find the currently active journey
+  const currentTrip = assignedTrips.find(
+    (trip) => trip.id === activeTrip?.tripId
+  );
+
+  // Find the next scheduled journey
+  const nextTrip = assignedTrips.find(
+    (trip) =>
+      trip.id !== activeTrip?.tripId &&
+      trip.status === 'Scheduled'
+  );
+
+  const assignedCount = assignedTrips.length;
+
+  const activeCount = currentTrip ? 1 : 0;
+
+  const completedCount = completedTrips.length;
+
+  const recordedAlerts =
+    activeTrip?.alerts.length ?? 0;
+
+  const elapsedSeconds = activeTrip
+    ? Math.max(
+        0,
+        Math.floor(
+          (now - activeTrip.startedAt) / 1000
+        )
+      )
+    : 0;
+
+  const today = new Date(now);
+
+  const formattedDate = today.toLocaleDateString(
+    'en-GB',
+    {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }
+  );
 
   const hour = today.getHours();
 
@@ -163,7 +221,10 @@ export default function HomeScreen({ navigation }: Props) {
         currentNavigator.getState?.()?.routeNames ?? [];
 
       if (routeNames.includes(screenName)) {
-        currentNavigator.navigate(screenName, params);
+        currentNavigator.navigate(
+          screenName,
+          params
+        );
         return;
       }
 
@@ -177,13 +238,34 @@ export default function HomeScreen({ navigation }: Props) {
   };
 
   const openAssignedTrips = () => {
-    navigateTo('AssignedTrips');
+    navigateTo('AssignedTrips', {
+      filter: 'all',
+    });
   };
 
   const openTripDetails = () => {
+    if (!nextTrip) {
+      return;
+    }
+
     navigateTo('TripDetails', {
-      tripId: NEXT_TRIP.id,
-      trip: NEXT_TRIP,
+      tripId: nextTrip.id,
+      trip: nextTrip,
+    });
+  };
+
+  // Resume the existing journey
+  const resumeTrip = () => {
+    if (!currentTrip || !activeTrip) {
+      return;
+    }
+
+    navigateTo('LiveTrip', {
+      tripId: currentTrip.id,
+      trip: {
+        ...currentTrip,
+        status: 'Active',
+      },
     });
   };
 
@@ -209,7 +291,7 @@ export default function HomeScreen({ navigation }: Props) {
   const statistics = [
     {
       label: 'Assigned',
-      value: TRIP_STATS.assigned,
+      value: assignedCount,
       icon: ClipboardList,
       color: COLORS.blue,
       background: COLORS.blueSoft,
@@ -217,7 +299,7 @@ export default function HomeScreen({ navigation }: Props) {
     },
     {
       label: 'Active',
-      value: TRIP_STATS.active,
+      value: activeCount,
       icon: Navigation,
       color: COLORS.orange,
       background: COLORS.orangeLight,
@@ -228,7 +310,7 @@ export default function HomeScreen({ navigation }: Props) {
     },
     {
       label: 'Completed',
-      value: TRIP_STATS.completed,
+      value: completedCount,
       icon: CircleCheck,
       color: COLORS.green,
       background: COLORS.greenLight,
@@ -286,7 +368,7 @@ export default function HomeScreen({ navigation }: Props) {
               <Pressable
                 onPress={openAlerts}
                 accessibilityRole="button"
-                accessibilityLabel={`${unreadAlerts} unread alerts`}
+                accessibilityLabel={`${recordedAlerts} recorded trip alerts`}
                 style={({ pressed }) => [
                   styles.notificationButton,
                   pressed && styles.pressed,
@@ -298,10 +380,12 @@ export default function HomeScreen({ navigation }: Props) {
                   strokeWidth={1.8}
                 />
 
-                {unreadAlerts > 0 && (
+                {recordedAlerts > 0 && (
                   <View style={styles.notificationBadge}>
                     <Text style={styles.notificationCount}>
-                      {unreadAlerts > 99 ? '99+' : unreadAlerts}
+                      {recordedAlerts > 99
+                        ? '99+'
+                        : recordedAlerts}
                     </Text>
                   </View>
                 )}
@@ -353,7 +437,9 @@ export default function HomeScreen({ navigation }: Props) {
                 <View style={styles.dutyDot} />
 
                 <Text style={styles.dutyText}>
-                  {DRIVER.status}
+                  {currentTrip
+                    ? 'On trip'
+                    : DRIVER.status}
                 </Text>
               </View>
             </View>
@@ -373,15 +459,10 @@ export default function HomeScreen({ navigation }: Props) {
         >
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>
-              Today's overview
-            </Text>
-
-            <Text style={styles.sectionCaption}>
-              Today
+              Trip overview
             </Text>
           </View>
 
-          {/* Daily trip statistics */}
           <View style={styles.statsRow}>
             {statistics.map((item) => {
               const Icon = item.icon;
@@ -428,6 +509,103 @@ export default function HomeScreen({ navigation }: Props) {
             })}
           </View>
 
+          {currentTrip && activeTrip && (
+            <>
+              <View
+                style={[
+                  styles.sectionHeader,
+                  styles.nextTripSection,
+                ]}
+              >
+                <Text style={styles.sectionTitle}>
+                  Active journey
+                </Text>
+              </View>
+
+              <View style={styles.activeTripCard}>
+                <View style={styles.activeTripHeader}>
+                  <Text style={styles.activeTripId}>
+                    {currentTrip.id}
+                  </Text>
+
+                  <View style={styles.activeStatusBadge}>
+                    <View style={styles.activeStatusDot} />
+
+                    <Text style={styles.activeStatusText}>
+                      In progress
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={styles.activeTripTitle}>
+                  {currentTrip.title}
+                </Text>
+
+                <View style={styles.activeVehicleRow}>
+                  <Truck
+                    size={18}
+                    color={COLORS.lightText}
+                    strokeWidth={1.8}
+                  />
+
+                  <Text style={styles.activeVehicleText}>
+                    {currentTrip.vehicle}
+                  </Text>
+                </View>
+
+                <View style={styles.activeInformation}>
+                  <View style={styles.activeInfoItem}>
+                    <Text style={styles.activeInfoLabel}>
+                      Elapsed time
+                    </Text>
+
+                    <Text style={styles.activeInfoValue}>
+                      {formatElapsed(elapsedSeconds)}
+                    </Text>
+                  </View>
+
+                  <View style={styles.activeInfoDivider} />
+
+                  <View style={styles.activeInfoItem}>
+                    <Text style={styles.activeInfoLabel}>
+                      Trip alerts
+                    </Text>
+
+                    <Text style={styles.activeInfoValue}>
+                      {recordedAlerts}
+                    </Text>
+                  </View>
+                </View>
+
+                <Pressable
+                  onPress={resumeTrip}
+                  accessibilityRole="button"
+                  accessibilityLabel="Resume active trip"
+                  style={({ pressed }) => [
+                    styles.resumeButton,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Navigation
+                    size={20}
+                    color={COLORS.white}
+                    strokeWidth={2}
+                  />
+
+                  <Text style={styles.resumeButtonText}>
+                    Resume Trip
+                  </Text>
+
+                  <ArrowRight
+                    size={19}
+                    color={COLORS.white}
+                    strokeWidth={2}
+                  />
+                </Pressable>
+              </View>
+            </>
+          )}
+
           <View
             style={[
               styles.sectionHeader,
@@ -455,131 +633,152 @@ export default function HomeScreen({ navigation }: Props) {
             </Pressable>
           </View>
 
-          {/* Upcoming trip details */}
-          <View style={styles.tripCard}>
-            <View style={styles.tripCardHeader}>
-              <View style={styles.tripTitleContainer}>
-                <Text style={styles.tripId}>
-                  {NEXT_TRIP.id}
-                </Text>
-
-                <Text style={styles.tripTitle}>
-                  {NEXT_TRIP.title}
-                </Text>
-              </View>
-
-              <View style={styles.statusBadge}>
-                <View style={styles.statusDot} />
-
-                <Text style={styles.statusText}>
-                  {NEXT_TRIP.status}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.routeContainer}>
-              <RouteTimeline />
-
-              <View style={styles.routeLocations}>
-                <View style={styles.locationBlock}>
-                  <Text style={styles.locationLabel}>
-                    Pickup location
+          {nextTrip ? (
+            <View style={styles.tripCard}>
+              <View style={styles.tripCardHeader}>
+                <View style={styles.tripTitleContainer}>
+                  <Text style={styles.tripId}>
+                    {nextTrip.id}
                   </Text>
 
-                  <Text style={styles.locationName}>
-                    {NEXT_TRIP.pickup}
+                  <Text style={styles.tripTitle}>
+                    {nextTrip.title}
                   </Text>
                 </View>
 
-                <View style={styles.locationBlock}>
-                  <Text style={styles.locationLabel}>
-                    Destination
-                  </Text>
+                <View style={styles.statusBadge}>
+                  <View style={styles.statusDot} />
 
-                  <Text style={styles.locationName}>
-                    {NEXT_TRIP.destination}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.tripInformation}>
-              <View style={styles.infoItem}>
-                <View style={styles.infoIcon}>
-                  <Clock
-                    size={19}
-                    color={COLORS.muted}
-                    strokeWidth={1.8}
-                  />
-                </View>
-
-                <View style={styles.infoTextContainer}>
-                  <Text style={styles.infoLabel}>
-                    Departure
-                  </Text>
-
-                  <Text style={styles.infoValue}>
-                    {NEXT_TRIP.departure}
+                  <Text style={styles.statusText}>
+                    Scheduled
                   </Text>
                 </View>
               </View>
 
-              <View style={styles.infoDivider} />
+              <View style={styles.routeContainer}>
+                <RouteTimeline />
 
-              <View style={styles.infoItem}>
-                <View style={styles.infoIcon}>
-                  <Truck
-                    size={19}
-                    color={COLORS.muted}
-                    strokeWidth={1.8}
-                  />
-                </View>
+                <View style={styles.routeLocations}>
+                  <View style={styles.locationBlock}>
+                    <Text style={styles.locationLabel}>
+                      Pickup location
+                    </Text>
 
-                <View style={styles.infoTextContainer}>
-                  <Text style={styles.infoLabel}>
-                    Vehicle
-                  </Text>
+                    <Text style={styles.locationName}>
+                      {nextTrip.pickup}
+                    </Text>
+                  </View>
 
-                  <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    style={styles.infoValue}
-                  >
-                    {NEXT_TRIP.vehicle}
-                  </Text>
+                  <View style={styles.locationBlock}>
+                    <Text style={styles.locationLabel}>
+                      Destination
+                    </Text>
+
+                    <Text style={styles.locationName}>
+                      {nextTrip.destination}
+                    </Text>
+                  </View>
                 </View>
               </View>
-            </View>
 
-            <Pressable
-              onPress={openTripDetails}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.tripButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <LinearGradient
-                colors={[
-                  COLORS.blueLight,
-                  COLORS.blueDark,
+              <View style={styles.tripInformation}>
+                <View style={styles.infoItem}>
+                  <View style={styles.infoIcon}>
+                    <Clock
+                      size={19}
+                      color={COLORS.muted}
+                      strokeWidth={1.8}
+                    />
+                  </View>
+
+                  <View style={styles.infoTextContainer}>
+                    <Text style={styles.infoLabel}>
+                      Departure
+                    </Text>
+
+                    <Text style={styles.infoValue}>
+                      {nextTrip.departure}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.infoDivider} />
+
+                <View style={styles.infoItem}>
+                  <View style={styles.infoIcon}>
+                    <Truck
+                      size={19}
+                      color={COLORS.muted}
+                      strokeWidth={1.8}
+                    />
+                  </View>
+
+                  <View style={styles.infoTextContainer}>
+                    <Text style={styles.infoLabel}>
+                      Vehicle
+                    </Text>
+
+                    <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      style={styles.infoValue}
+                    >
+                      {nextTrip.vehicle}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              <Pressable
+                onPress={openTripDetails}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.tripButton,
+                  pressed && styles.pressed,
                 ]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.tripButtonGradient}
               >
-                <Text style={styles.tripButtonText}>
-                  View Trip Details
-                </Text>
+                <LinearGradient
+                  colors={[
+                    COLORS.blueLight,
+                    COLORS.blueDark,
+                  ]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.tripButtonGradient}
+                >
+                  <Text style={styles.tripButtonText}>
+                    View Trip Details
+                  </Text>
 
-                <ArrowRight
-                  size={19}
-                  color={COLORS.white}
-                  strokeWidth={2}
+                  <ArrowRight
+                    size={19}
+                    color={COLORS.white}
+                    strokeWidth={2}
+                  />
+                </LinearGradient>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={styles.emptyTripCard}>
+              <View style={styles.emptyTripIcon}>
+                <CircleCheck
+                  size={29}
+                  color={COLORS.green}
+                  strokeWidth={1.8}
                 />
-              </LinearGradient>
-            </Pressable>
-          </View>
+              </View>
+
+              <Text style={styles.emptyTripTitle}>
+                No upcoming trips
+              </Text>
+
+              <Text style={styles.emptyTripDescription}>
+                {currentTrip
+                  ? 'You have no additional scheduled journeys.'
+                  : 'New journeys assigned by your administrator will appear here.'}
+              </Text>
+            </View>
+          )}
 
           <Pressable
             onPress={openAssignedTrips}
@@ -603,7 +802,7 @@ export default function HomeScreen({ navigation }: Props) {
               </Text>
 
               <Text style={styles.assignedTripsDescription}>
-                View your scheduled journeys
+                View scheduled and active journeys
               </Text>
             </View>
 
@@ -635,7 +834,6 @@ export default function HomeScreen({ navigation }: Props) {
           </Pressable>
         </ScrollView>
 
-        {/* Fixed bottom navigation */}
         <View
           style={[
             styles.bottomNavigation,
@@ -677,7 +875,7 @@ export default function HomeScreen({ navigation }: Props) {
                   />
 
                   {tab.label === 'Alerts' &&
-                    unreadAlerts > 0 && (
+                    recordedAlerts > 0 && (
                       <View style={styles.tabAlertDot} />
                     )}
                 </View>
@@ -685,7 +883,8 @@ export default function HomeScreen({ navigation }: Props) {
                 <Text
                   style={[
                     styles.tabLabel,
-                    tab.active && styles.activeTabLabel,
+                    tab.active &&
+                      styles.activeTabLabel,
                   ]}
                 >
                   {tab.label}
@@ -875,12 +1074,6 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 
-  sectionCaption: {
-    color: COLORS.muted,
-    fontSize: 12,
-    includeFontPadding: false,
-  },
-
   statsRow: {
     flexDirection: 'row',
     gap: 10,
@@ -924,6 +1117,119 @@ const styles = StyleSheet.create({
 
   nextTripSection: {
     marginTop: 25,
+  },
+
+  activeTripCard: {
+    backgroundColor: COLORS.navy,
+    borderRadius: 16,
+    padding: 18,
+  },
+
+  activeTripHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+
+  activeTripId: {
+    color: COLORS.lightText,
+    fontSize: 11,
+    fontWeight: '500',
+  },
+
+  activeStatusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(74,222,128,0.12)',
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 15,
+    gap: 5,
+  },
+
+  activeStatusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#4ADE80',
+  },
+
+  activeStatusText: {
+    color: '#86EFAC',
+    fontSize: 10,
+    fontWeight: '600',
+  },
+
+  activeTripTitle: {
+    color: COLORS.white,
+    fontSize: 21,
+    fontWeight: '800',
+    marginTop: 13,
+    letterSpacing: -0.4,
+  },
+
+  activeVehicleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 10,
+  },
+
+  activeVehicleText: {
+    color: COLORS.lightText,
+    fontSize: 12,
+    fontWeight: '500',
+  },
+
+  activeInformation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 17,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#36506F',
+    gap: 15,
+  },
+
+  activeInfoItem: {
+    flex: 1,
+    gap: 7,
+  },
+
+  activeInfoLabel: {
+    color: COLORS.lightText,
+    fontSize: 11,
+  },
+
+  activeInfoValue: {
+    color: COLORS.white,
+    fontSize: 22,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+
+  activeInfoDivider: {
+    width: 1,
+    height: 38,
+    backgroundColor: '#36506F',
+  },
+
+  resumeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.blue,
+    height: 48,
+    borderRadius: 11,
+    marginTop: 19,
+    gap: 10,
+  },
+
+  resumeButtonText: {
+    color: COLORS.white,
+    fontSize: 14,
+    fontWeight: '700',
   },
 
   viewAllButton: {
@@ -1100,6 +1406,38 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 
+  emptyTripCard: {
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    gap: 13,
+  },
+
+  emptyTripIcon: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: COLORS.greenLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  emptyTripTitle: {
+    color: COLORS.navy,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+
+  emptyTripDescription: {
+    color: COLORS.muted,
+    fontSize: 12,
+    lineHeight: 19,
+    textAlign: 'center',
+  },
+
   assignedTripsCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1202,8 +1540,7 @@ const styles = StyleSheet.create({
 
   activeTabLabel: {
     color: COLORS.blue,
-    fontWeight: '700',
-    includeFontPadding: false,
+    fontWeight: '600',
   },
 
   tabAlertDot: {
