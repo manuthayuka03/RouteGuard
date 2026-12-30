@@ -29,6 +29,7 @@ import {
 
 import { useTrip } from '../context/TripContext';
 import { TRIPS } from '../data/trips';
+import BottomNavigation from '../components/BottomNavigation';
 
 // Theme colors
 
@@ -99,6 +100,7 @@ export default function TripHistoryScreen({
   const { completedTrips } = useTrip();
 
   const [search, setSearch] = useState('');
+
   const [expandedTrip, setExpandedTrip] =
     useState<string | null>(null);
 
@@ -153,6 +155,8 @@ export default function TripHistoryScreen({
 
       <View style={styles.container}>
 
+        {/* Header */}
+
         <View
           style={[
             styles.header,
@@ -194,6 +198,8 @@ export default function TripHistoryScreen({
             View your completed journeys
           </Text>
 
+          {/* Trip summary */}
+
           <View style={styles.summaryCard}>
             <View style={styles.summaryItem}>
               <CircleCheck
@@ -228,6 +234,8 @@ export default function TripHistoryScreen({
             </View>
           </View>
         </View>
+
+        {/* Search bar */}
 
         <View style={styles.searchSection}>
           <View style={styles.searchBox}>
@@ -264,15 +272,11 @@ export default function TripHistoryScreen({
           </View>
         </View>
 
+        {/* Completed trip list */}
+
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={[
-            styles.scrollContent,
-            {
-              paddingBottom:
-                Math.max(insets.bottom, 18) + 12,
-            },
-          ]}
+          contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -319,7 +323,16 @@ export default function TripHistoryScreen({
               ) : (
                 <Pressable
                   onPress={() => {
-                    navigation.navigate('AssignedTrips');
+                    navigation.reset({
+                      index: 1,
+                      routes: [
+                        { name: 'Home' },
+                        {
+                          name: 'AssignedTrips',
+                          params: { filter: 'all' },
+                        },
+                      ],
+                    });
                   }}
                   style={styles.emptyButton}
                 >
@@ -419,6 +432,8 @@ export default function TripHistoryScreen({
 
                     <View style={styles.divider} />
 
+                    {/* Expandable journey details */}
+
                     {isExpanded && (
                       <View style={styles.details}>
                         {trip && (
@@ -482,6 +497,8 @@ export default function TripHistoryScreen({
                             record.durationSeconds
                           )}
                         />
+
+                        {/* Recorded trip alerts */}
 
                         <View style={styles.alertBox}>
                           <Bell
@@ -567,6 +584,14 @@ export default function TripHistoryScreen({
           )}
 
         </ScrollView>
+
+        {/* Shared bottom navigation */}
+
+        <BottomNavigation
+          navigation={navigation}
+          activeTab="TripHistory"
+        />
+
       </View>
     </View>
   );
@@ -720,6 +745,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: 18,
     paddingTop: 17,
+    paddingBottom: 24,
     gap: 13,
   },
 

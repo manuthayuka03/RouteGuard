@@ -1,4 +1,8 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, {
+  useMemo,
+  useState,
+  useEffect,
+} from 'react';
 
 import {
   View,
@@ -25,15 +29,12 @@ import {
   Truck,
   ChevronRight,
   ArrowRight,
-  House,
-  Route,
-  Bell,
-  History,
   ClipboardList,
 } from 'lucide-react-native';
 
 import { useTrip } from '../context/TripContext';
 import { TRIPS, Trip } from '../data/trips';
+import BottomNavigation from '../components/BottomNavigation';
 
 type TripFilter = 'all' | 'scheduled' | 'active';
 
@@ -64,6 +65,7 @@ const COLORS = {
 };
 
 // Display messages on web and mobile
+
 function showMessage(title: string, message: string) {
   if (Platform.OS === 'web') {
     globalThis.alert(`${title}\n\n${message}`);
@@ -73,6 +75,7 @@ function showMessage(title: string, message: string) {
 }
 
 // Display pickup and destination markers
+
 function RouteTimeline() {
   return (
     <Svg width={22} height={68} viewBox="0 0 22 68">
@@ -109,6 +112,7 @@ function RouteTimeline() {
 }
 
 // Reusable trip card
+
 function TripCard({
   trip,
   highlighted,
@@ -235,7 +239,10 @@ export default function AssignedTripsScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
 
-  const { activeTrip, completedTrips } = useTrip();
+  const {
+    activeTrip,
+    completedTrips,
+  } = useTrip();
 
   const [search, setSearch] = useState('');
 
@@ -244,16 +251,14 @@ export default function AssignedTripsScreen({
       route?.params?.filter ?? 'all'
     );
 
-  const recordedAlerts =
-    activeTrip?.alerts.length ?? 0;
+  // Synchronize assigned trips with shared state
 
-  // Synchronize assigned trips with shared trip state
   const assignedTrips = useMemo<Trip[]>(() => {
-
     return TRIPS.filter(
       (trip) =>
         !completedTrips.some(
-          (completed) => completed.tripId === trip.id
+          (completed) =>
+            completed.tripId === trip.id
         )
     ).map((trip) => ({
       ...trip,
@@ -262,10 +267,10 @@ export default function AssignedTripsScreen({
           ? 'Active'
           : 'Scheduled',
     }));
-
   }, [activeTrip?.tripId, completedTrips]);
 
-  // Apply the filter selected from the home dashboard
+  // Apply the dashboard filter
+
   useEffect(() => {
     setSelectedFilter(
       route?.params?.filter ?? 'all'
@@ -315,6 +320,7 @@ export default function AssignedTripsScreen({
   ];
 
   // Filter trips by status and search input
+
   const filteredTrips = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -340,6 +346,7 @@ export default function AssignedTripsScreen({
   }, [assignedTrips, search, selectedFilter]);
 
   // Check whether a screen is registered
+
   const navigateTo = (
     screenName: string,
     params?: object
@@ -351,7 +358,11 @@ export default function AssignedTripsScreen({
         currentNavigator.getState?.()?.routeNames ?? [];
 
       if (routeNames.includes(screenName)) {
-        currentNavigator.navigate(screenName, params);
+        currentNavigator.navigate(
+          screenName,
+          params
+        );
+
         return;
       }
 
@@ -364,8 +375,13 @@ export default function AssignedTripsScreen({
     );
   };
 
+  // Return to the dashboard without duplicate routes
+
   const goBackToHome = () => {
-    navigateTo('Home');
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Home' }],
+    });
   };
 
   const openTripDetails = (trip: Trip) => {
@@ -384,33 +400,6 @@ export default function AssignedTripsScreen({
     );
   };
 
-  const tabs = [
-    {
-      label: 'Home',
-      icon: House,
-      active: false,
-      onPress: goBackToHome,
-    },
-    {
-      label: 'Trips',
-      icon: Route,
-      active: true,
-      onPress: () => {},
-    },
-    {
-      label: 'Alerts',
-      icon: Bell,
-      active: false,
-      onPress: () => navigateTo('Alerts'),
-    },
-    {
-      label: 'History',
-      icon: History,
-      active: false,
-      onPress: () => navigateTo('TripHistory'),
-    },
-  ];
-
   const sectionTitle =
     search.trim().length > 0
       ? 'Search results'
@@ -425,6 +414,7 @@ export default function AssignedTripsScreen({
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.appContainer}>
+
         <View
           style={[
             styles.header,
@@ -590,9 +580,7 @@ export default function AssignedTripsScreen({
                 <TripCard
                   key={trip.id}
                   trip={trip}
-                  highlighted={
-                    trip.id === nextTripId
-                  }
+                  highlighted={trip.id === nextTripId}
                   onPress={() => openTripDetails(trip)}
                 />
               ))}
@@ -641,67 +629,11 @@ export default function AssignedTripsScreen({
           )}
         </ScrollView>
 
-        <View
-          style={[
-            styles.bottomNavigation,
-            {
-              paddingBottom:
-                Math.max(insets.bottom, 12) + 4,
-            },
-          ]}
-        >
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
+        <BottomNavigation
+          navigation={navigation}
+          activeTab="AssignedTrips"
+        />
 
-            return (
-              <Pressable
-                key={tab.label}
-                onPress={tab.onPress}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-                accessibilityState={{
-                  selected: tab.active,
-                }}
-                style={styles.tabItem}
-              >
-                <View
-                  style={[
-                    styles.tabIconContainer,
-                    tab.active &&
-                      styles.activeTabIconContainer,
-                  ]}
-                >
-                  <Icon
-                    size={23}
-                    color={
-                      tab.active
-                        ? COLORS.blue
-                        : COLORS.muted
-                    }
-                    strokeWidth={
-                      tab.active ? 2.2 : 1.8
-                    }
-                  />
-
-                  {tab.label === 'Alerts' &&
-                    recordedAlerts > 0 && (
-                      <View style={styles.tabAlertDot} />
-                    )}
-                </View>
-
-                <Text
-                  style={[
-                    styles.tabLabel,
-                    tab.active &&
-                      styles.activeTabLabel,
-                  ]}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
       </View>
     </View>
   );
@@ -1036,60 +968,6 @@ const styles = StyleSheet.create({
     color: COLORS.blue,
     fontSize: 13,
     fontWeight: '600',
-  },
-
-  bottomNavigation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-    paddingTop: 10,
-    paddingHorizontal: 10,
-    flexShrink: 0,
-  },
-
-  tabItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-  },
-
-  tabIconContainer: {
-    width: 54,
-    height: 32,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  activeTabIconContainer: {
-    backgroundColor: COLORS.blueSoft,
-  },
-
-  tabLabel: {
-    color: COLORS.muted,
-    fontSize: 11,
-    fontWeight: '500',
-    includeFontPadding: false,
-  },
-
-  activeTabLabel: {
-    color: COLORS.blue,
-    fontWeight: '700',
-  },
-
-  tabAlertDot: {
-    position: 'absolute',
-    top: 2,
-    right: 12,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: COLORS.red,
-    borderWidth: 1.5,
-    borderColor: COLORS.white,
   },
 
   pressed: {

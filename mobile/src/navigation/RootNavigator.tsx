@@ -14,6 +14,7 @@ import TripAlertsScreen from '../screens/TripAlertsScreen';
 import TripCompletionScreen from '../screens/TripCompletionScreen';
 import TripHistoryScreen from '../screens/TripHistoryScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import AlertsScreen from '../screens/AlertsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -88,6 +89,11 @@ export default function RootNavigator() {
         <Stack.Screen
           name="Profile"
           component={ProfileScreen}
+        />
+
+        <Stack.Screen
+          name="Alerts"
+          component={AlertsScreen}
         />
       </Stack.Navigator>
     </TripProvider>
