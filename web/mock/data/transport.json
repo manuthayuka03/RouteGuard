@@ -101,5 +101,127 @@
       "trackerProvider": "Provider A",
       "status": "Active"
     }
+  ],
+  "routes": [
+    {
+      "id": "RT-001",
+      "origin": "Colombo",
+      "destination": "Kandy",
+      "windowStart": "06:00",
+      "windowEnd": "10:00",
+      "checkpoints": [
+        { "name": "Colombo Depot", "lat": 6.9344, "lng": 79.8428 },
+        { "name": "Kadawatha", "lat": 7.0013, "lng": 79.9531 },
+        { "name": "Kegalle", "lat": 7.2513, "lng": 80.3464 },
+        { "name": "Peradeniya", "lat": 7.269, "lng": 80.5942 },
+        { "name": "Kandy Terminal", "lat": 7.2906, "lng": 80.6337 }
+      ],
+      "status": "Active"
+    },
+    {
+      "id": "RT-002",
+      "origin": "Kandy",
+      "destination": "Peradeniya",
+      "windowStart": "14:00",
+      "windowEnd": "15:30",
+      "checkpoints": [
+        { "name": "Kandy Terminal", "lat": 7.2906, "lng": 80.6337 },
+        { "name": "Getambe Junction", "lat": 7.2747, "lng": 80.6054 },
+        { "name": "Peradeniya Hub", "lat": 7.269, "lng": 80.5942 }
+      ],
+      "status": "Active"
+    },
+    {
+      "id": "RT-003",
+      "origin": "Peradeniya",
+      "destination": "Maharagama",
+      "windowStart": "08:00",
+      "windowEnd": "12:30",
+      "checkpoints": [
+        { "name": "Peradeniya Hub", "lat": 7.269, "lng": 80.5942 },
+        { "name": "Kegalle", "lat": 7.2513, "lng": 80.3464 },
+        { "name": "Nittambuwa", "lat": 7.1442, "lng": 80.0953 },
+        { "name": "Maharagama Depot", "lat": 6.848, "lng": 79.9265 }
+      ],
+      "status": "Active"
+    },
+    {
+      "id": "RT-004",
+      "origin": "Colombo",
+      "destination": "Kurunegala",
+      "windowStart": "07:30",
+      "windowEnd": "11:00",
+      "checkpoints": [
+        { "name": "Colombo Depot", "lat": 6.9344, "lng": 79.8428 },
+        { "name": "Peliyagoda", "lat": 6.9685, "lng": 79.8836 },
+        { "name": "Mirigama", "lat": 7.2449, "lng": 80.1257 },
+        { "name": "Kurunegala Hub", "lat": 7.4863, "lng": 80.3623 }
+      ],
+      "status": "Draft"
+    },
+    {
+      "id": "RT-005",
+      "origin": "Colombo",
+      "destination": "Galle",
+      "windowStart": "09:00",
+      "windowEnd": "12:00",
+      "checkpoints": [
+        { "name": "Colombo Depot", "lat": 6.9344, "lng": 79.8428 },
+        { "name": "Kalutara", "lat": 6.5854, "lng": 79.9607 },
+        { "name": "Bentota", "lat": 6.4212, "lng": 79.998 },
+        { "name": "Galle Warehouse", "lat": 6.0535, "lng": 80.221 }
+      ],
+      "status": "Inactive"
+    }
+  ],
+  "tripAuthorizations": [
+    {
+      "id": "TA-2026-0084",
+      "routeId": "RT-001",
+      "driverId": "DRV-001",
+      "vehicleId": "VEH-001",
+      "departure": "2026-10-29T08:00:00",
+      "status": "Assigned"
+    },
+    {
+      "id": "TA-2026-0085",
+      "routeId": "RT-002",
+      "driverId": null,
+      "vehicleId": null,
+      "departure": "2026-10-30T14:00:00",
+      "status": "Pending"
+    },
+    {
+      "id": "TA-2026-0086",
+      "routeId": "RT-003",
+      "driverId": "DRV-002",
+      "vehicleId": "VEH-002",
+      "departure": "2026-10-30T08:30:00",
+      "status": "Authorized"
+    },
+    {
+      "id": "TA-2026-0087",
+      "routeId": "RT-001",
+      "driverId": null,
+      "vehicleId": null,
+      "departure": "2026-10-31T06:30:00",
+      "status": "Pending"
+    },
+    {
+      "id": "TA-2026-0088",
+      "routeId": "RT-004",
+      "driverId": null,
+      "vehicleId": null,
+      "departure": "2026-10-28T07:45:00",
+      "status": "Rejected"
+    },
+    {
+      "id": "TA-2026-0089",
+      "routeId": "RT-005",
+      "driverId": "DRV-004",
+      "vehicleId": "VEH-003",
+      "departure": "2026-10-27T09:00:00",
+      "status": "Cancelled"
+    }
   ]
 }
