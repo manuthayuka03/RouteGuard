@@ -1,37 +1,105 @@
 {
   "drivers": [
     {
-      "id": 1,
-      "name": "Kamal Perera",
+      "id": "DRV-001",
+      "name": "Nimal Perera",
       "licenceNumber": "B1234567",
+      "licenceExpiry": "2027-12-31",
       "phone": "0771234567",
+      "address": "",
+      "emergencyContact": "",
+      "assignedVehicleId": "VEH-001",
       "status": "Active"
     },
     {
-      "id": 2,
-      "name": "Nimal Silva",
-      "licenceNumber": "B7654321",
+      "id": "DRV-002",
+      "name": "Kavindu Silva",
+      "licenceNumber": "B2098234",
+      "licenceExpiry": "2027-02-20",
       "phone": "0712345678",
+      "address": "45 Temple Road, Kandy",
+      "emergencyContact": "0761112233",
+      "assignedVehicleId": "VEH-002",
       "status": "Active"
     },
     {
-      "id": 3,
-      "name": "Sunil Fernando",
-      "licenceNumber": "B1112223",
+      "id": "DRV-003",
+      "name": "Amaya Fernando",
+      "licenceNumber": "B8812411",
+      "licenceExpiry": "2028-06-15",
       "phone": "0759876543",
+      "address": "",
+      "emergencyContact": "",
+      "assignedVehicleId": null,
       "status": "Inactive"
+    },
+    {
+      "id": "DRV-004",
+      "name": "Sahan Jayasuriya",
+      "licenceNumber": "B5571920",
+      "licenceExpiry": "2029-01-20",
+      "phone": "0774445566",
+      "address": "12 Lake Drive, Kurunegala",
+      "emergencyContact": "0719998877",
+      "assignedVehicleId": "VEH-003",
+      "status": "Active"
+    },
+    {
+      "id": "DRV-005",
+      "name": "Dinuka Peris",
+      "licenceNumber": "B7734120",
+      "licenceExpiry": "2027-03-10",
+      "phone": "0702223344",
+      "address": "",
+      "emergencyContact": "",
+      "assignedVehicleId": "VEH-004",
+      "status": "Review"
     }
   ],
   "vehicles": [
     {
-      "id": 1,
-      "registrationNumber": "WP-CAB-1234",
+      "id": "VEH-001",
+      "registrationNumber": "REG-104",
       "type": "Lorry",
-      "capacity": "10 tons",
-      "status": "Active",
-      "trackerId": "TRK-0098",
+      "capacity": "5 tons",
+      "defaultDriverId": "DRV-001",
+      "trackerId": "TRK-001",
       "trackerModel": "Model X1",
-      "trackerProvider": "Provider A"
+      "trackerProvider": "Provider A",
+      "status": "Active"
+    },
+    {
+      "id": "VEH-002",
+      "registrationNumber": "REG-205",
+      "type": "Lorry",
+      "capacity": "8 tons",
+      "defaultDriverId": "DRV-002",
+      "trackerId": "TRK-002",
+      "trackerModel": "Model X1",
+      "trackerProvider": "Provider A",
+      "status": "Active"
+    },
+    {
+      "id": "VEH-003",
+      "registrationNumber": "REG-311",
+      "type": "Delivery van",
+      "capacity": "2 tons",
+      "defaultDriverId": "DRV-004",
+      "trackerId": null,
+      "trackerModel": null,
+      "trackerProvider": null,
+      "status": "Maintenance"
+    },
+    {
+      "id": "VEH-004",
+      "registrationNumber": "REG-450",
+      "type": "Light truck",
+      "capacity": "3 tons",
+      "defaultDriverId": "DRV-005",
+      "trackerId": "TRK-004",
+      "trackerModel": "Model X2",
+      "trackerProvider": "Provider A",
+      "status": "Active"
     }
   ]
 }
