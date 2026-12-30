@@ -14,14 +14,11 @@ import {
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-
 import Svg, { Path, Circle } from 'react-native-svg';
 
 import {
   Bell,
-  House,
   Route,
-  History,
   ClipboardList,
   Navigation,
   CircleCheck,
@@ -35,6 +32,7 @@ import {
 
 import { useTrip } from '../context/TripContext';
 import { TRIPS } from '../data/trips';
+import BottomNavigation from '../components/BottomNavigation';
 
 type Props = {
   navigation: any;
@@ -60,6 +58,7 @@ const COLORS = {
 };
 
 // Temporary driver information
+
 const DRIVER = {
   id: 'DRV-001',
   name: 'Kamal Perera',
@@ -68,6 +67,7 @@ const DRIVER = {
 };
 
 // Display messages on web and mobile
+
 function showMessage(title: string, message: string) {
   if (Platform.OS === 'web') {
     globalThis.alert(`${title}\n\n${message}`);
@@ -76,7 +76,8 @@ function showMessage(title: string, message: string) {
   }
 }
 
-// Format the elapsed journey time
+// Format elapsed time
+
 function formatElapsed(seconds: number) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -86,7 +87,8 @@ function formatElapsed(seconds: number) {
     : `${minutes} min`;
 }
 
-// Display pickup and destination markers
+// Display route markers
+
 function RouteTimeline() {
   return (
     <Svg width={25} height={82} viewBox="0 0 25 82">
@@ -135,7 +137,8 @@ export default function HomeScreen({ navigation }: Props) {
 
   const [now, setNow] = useState(Date.now);
 
-  // Update the elapsed time while a trip is active
+  // Update active trip elapsed time
+
   useEffect(() => {
     setNow(Date.now());
 
@@ -148,10 +151,10 @@ export default function HomeScreen({ navigation }: Props) {
     }, 1000);
 
     return () => clearInterval(interval);
-
   }, [activeTrip?.startedAt]);
 
-  // Exclude completed trips from assigned journeys
+  // Exclude completed trips
+
   const assignedTrips = TRIPS.filter(
     (trip) =>
       !completedTrips.some(
@@ -159,12 +162,10 @@ export default function HomeScreen({ navigation }: Props) {
       )
   );
 
-  // Find the currently active journey
   const currentTrip = assignedTrips.find(
     (trip) => trip.id === activeTrip?.tripId
   );
 
-  // Find the next scheduled journey
   const nextTrip = assignedTrips.find(
     (trip) =>
       trip.id !== activeTrip?.tripId &&
@@ -172,20 +173,14 @@ export default function HomeScreen({ navigation }: Props) {
   );
 
   const assignedCount = assignedTrips.length;
-
   const activeCount = currentTrip ? 1 : 0;
-
   const completedCount = completedTrips.length;
-
-  const recordedAlerts =
-    activeTrip?.alerts.length ?? 0;
+  const recordedAlerts = activeTrip?.alerts.length ?? 0;
 
   const elapsedSeconds = activeTrip
     ? Math.max(
         0,
-        Math.floor(
-          (now - activeTrip.startedAt) / 1000
-        )
+        Math.floor((now - activeTrip.startedAt) / 1000)
       )
     : 0;
 
@@ -209,7 +204,8 @@ export default function HomeScreen({ navigation }: Props) {
       ? 'Good afternoon,'
       : 'Good evening,';
 
-  // Check whether the requested screen is registered
+  // Navigate to registered screens
+
   const navigateTo = (
     screenName: string,
     params?: object
@@ -221,10 +217,7 @@ export default function HomeScreen({ navigation }: Props) {
         currentNavigator.getState?.()?.routeNames ?? [];
 
       if (routeNames.includes(screenName)) {
-        currentNavigator.navigate(
-          screenName,
-          params
-        );
+        currentNavigator.navigate(screenName, params);
         return;
       }
 
@@ -254,7 +247,8 @@ export default function HomeScreen({ navigation }: Props) {
     });
   };
 
-  // Resume the existing journey
+  // Resume active journey
+
   const resumeTrip = () => {
     if (!currentTrip || !activeTrip) {
       return;
@@ -318,38 +312,12 @@ export default function HomeScreen({ navigation }: Props) {
     },
   ];
 
-  const tabs = [
-    {
-      label: 'Home',
-      icon: House,
-      active: true,
-      onPress: () => {},
-    },
-    {
-      label: 'Trips',
-      icon: Route,
-      active: false,
-      onPress: openAssignedTrips,
-    },
-    {
-      label: 'Alerts',
-      icon: Bell,
-      active: false,
-      onPress: openAlerts,
-    },
-    {
-      label: 'History',
-      icon: History,
-      active: false,
-      onPress: openHistory,
-    },
-  ];
-
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
 
       <View style={styles.appContainer}>
+
         <View
           style={[
             styles.header,
@@ -365,6 +333,7 @@ export default function HomeScreen({ navigation }: Props) {
             </Text>
 
             <View style={styles.headerActions}>
+
               <Pressable
                 onPress={openAlerts}
                 accessibilityRole="button"
@@ -404,6 +373,7 @@ export default function HomeScreen({ navigation }: Props) {
                   {DRIVER.initials}
                 </Text>
               </Pressable>
+
             </View>
           </View>
 
@@ -457,6 +427,7 @@ export default function HomeScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
           overScrollMode="never"
         >
+
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>
               Trip overview
@@ -832,67 +803,14 @@ export default function HomeScreen({ navigation }: Props) {
               Contact administrator
             </Text>
           </Pressable>
+
         </ScrollView>
 
-        <View
-          style={[
-            styles.bottomNavigation,
-            {
-              paddingBottom:
-                Math.max(insets.bottom, 12) + 4,
-            },
-          ]}
-        >
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
+        <BottomNavigation
+          navigation={navigation}
+          activeTab="Home"
+        />
 
-            return (
-              <Pressable
-                key={tab.label}
-                onPress={tab.onPress}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-                accessibilityState={{
-                  selected: tab.active,
-                }}
-                style={styles.tabItem}
-              >
-                <View
-                  style={[
-                    styles.tabIconContainer,
-                    tab.active &&
-                      styles.activeTabIconContainer,
-                  ]}
-                >
-                  <Icon
-                    size={23}
-                    color={
-                      tab.active
-                        ? COLORS.blue
-                        : COLORS.muted
-                    }
-                    strokeWidth={tab.active ? 2.2 : 1.8}
-                  />
-
-                  {tab.label === 'Alerts' &&
-                    recordedAlerts > 0 && (
-                      <View style={styles.tabAlertDot} />
-                    )}
-                </View>
-
-                <Text
-                  style={[
-                    styles.tabLabel,
-                    tab.active &&
-                      styles.activeTabLabel,
-                  ]}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
       </View>
     </View>
   );
@@ -1499,60 +1417,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     includeFontPadding: false,
-  },
-
-  bottomNavigation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-    paddingTop: 10,
-    paddingHorizontal: 10,
-    flexShrink: 0,
-  },
-
-  tabItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-  },
-
-  tabIconContainer: {
-    width: 54,
-    height: 32,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  activeTabIconContainer: {
-    backgroundColor: COLORS.blueSoft,
-  },
-
-  tabLabel: {
-    color: COLORS.muted,
-    fontSize: 11,
-    fontWeight: '500',
-    includeFontPadding: false,
-  },
-
-  activeTabLabel: {
-    color: COLORS.blue,
-    fontWeight: '600',
-  },
-
-  tabAlertDot: {
-    position: 'absolute',
-    top: 2,
-    right: 12,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: COLORS.red,
-    borderWidth: 1.5,
-    borderColor: COLORS.white,
   },
 
   pressed: {
